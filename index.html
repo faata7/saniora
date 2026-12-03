@@ -589,9 +589,6 @@ function doSell(){guard(async()=>{
   $('#d_home').onclick=()=>enter('home');
 })}
 
-/* ---------- استعلام ---------- */
-$('#q_scan').onclick=()=>openScanner(s=>{$('#q_serial').value=s;doLookup(s)});
-$('#q_serial').onchange=()=>doLookup($('#q_serial').value.trim());
 function doLookup(s){guard(async()=>{
   if(!s)return;
   const j=await api('lookup',{serial:s});
@@ -600,10 +597,55 @@ function doLookup(s){guard(async()=>{
   const p=j.piece;let extra;
   if(p.status==='مباع')extra=`<div><small>تاريخ البيع</small><b>${esc(p.saleDate)}</b></div><div><small>سعر البيع</small><b>${fmt(p.salePrice)}</b></div><div><small>مصنعية البيع</small><b>${fmt(p.makingRevenue)}</b></div><div><small>ربح المصنعيات</small><b>${fmt(p.profit)}</b></div>`;
   else extra=`<div><small>أقل سعر اليوم</small><b>${fmt(p.minPrice)}</b></div><div><small>السعر المقترح</small><b>${fmt(p.suggested)}</b></div><div><small>أيام في المخزن</small><b>${esc(p.days)}</b></div><div><small>المصدر</small><b>${esc(p.source||'—')}</b></div>`;
-  c.innerHTML=`<div class="piece">${pieceCard(p,extra)}</div>`+(p.status==='مباع'?'':'<button class="btn gold" id="q_sell" style="margin-top:12px">بيع هذه القطعة</button>');
-  if($('#q_sell'))$('#q_sell').onclick=()=>{enter('sell');$('#s_serial').value=p.serial;loadSale(p.serial,false)};
-})}
+  
+  // إضافة أزرار التعديل والإرجاع
+  let buttons = '';
+  if(p.status === 'مباع') {
+    buttons = `<button class="btn soft" id="q_return" style="margin-top:12px; border-color:var(--bad); color:var(--bad)">إرجاع القطعة للمخزن 🔙</button>`;
+  } else {
+    buttons = `<button class="btn gold" id="q_sell" style="margin-top:12px">بيع هذه القطعة</button>
+               <button class="btn ghost" id="q_edit" style="margin-top:8px">تعديل بيانات القطعة ✏️</button>`;
+  }
 
+  c.innerHTML=`<div class="piece">${pieceCard(p,extra)}</div>${buttons}`;
+  
+  if($('#q_sell'))$('#q_sell').onclick=()=>{enter('sell');$('#s_serial').value=p.serial;loadSale(p.serial,false)};
+  
+  // برمجة زر الإرجاع
+  if($('#q_return'))$('#q_return').onclick=()=>{
+    if(confirm('هل أنت متأكد من إرجاع هذه القطعة للمخزن وحذف فاتورة البيع؟')) {
+      guard(async()=>{
+        await api('returnPiece', {serial: p.serial});
+        toast('تم إرجاع القطعة للمخزن بنجاح', 'ok');
+        doLookup(p.serial); // تحديث الشاشة
+      })();
+    }
+  };
+
+  // برمجة زر التعديل
+  if($('#q_edit'))$('#q_edit').onclick=()=>{
+    openSheet(`<h3>تعديل بيانات القطعة</h3>
+    <label class="field"><span>الصنف</span><select id="e_item">${meta.items.map(i=>`<option ${i.name===p.item?'selected':''}>${esc(i.name)}</option>`).join('')}</select></label>
+    <label class="field" style="margin-top:10px"><span>الوزن (جم)</span><input id="e_w" type="number" step="0.01" value="${p.weight}"></label>
+    <label class="field" style="margin-top:10px"><span>مصنعية الجرام</span><input id="e_mk" type="number" value="${p.makingPerGram}"></label>
+    <div class="two" style="margin-top:14px"><button class="btn soft" id="e_cancel">إلغاء</button><button class="btn gold" id="e_save">حفظ التعديل</button></div>`);
+    
+    $('#e_cancel').onclick=closeSheet;
+    $('#e_save').onclick=()=>{
+      closeSheet();
+      guard(async()=>{
+        await api('editPiece', {
+          serial: p.serial, 
+          item: $('#e_item').value, 
+          weight: $('#e_w').value, 
+          makingPerGram: $('#e_mk').value
+        });
+        toast('تم تعديل القطعة بنجاح', 'ok');
+        doLookup(p.serial);
+      })();
+    };
+  };
+})}
 /* ---------- الجرد بالكاميرا ---------- */
 $('#k_start').onclick=()=>guard(async()=>{
   const item=$('#k_item').value;
