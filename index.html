@@ -611,11 +611,19 @@ function doLookup(s){guard(async()=>{
     }
   };
 
-  if($('#q_edit'))$('#q_edit').onclick=()=>{
+    if($('#q_edit'))$('#q_edit').onclick=()=>{
     openSheet(`<h3>تعديل بيانات القطعة</h3>
     <label class="field"><span>الصنف</span><select id="e_item">${meta.items.map(i=>`<option ${i.name===p.item?'selected':''}>${esc(i.name)}</option>`).join('')}</select></label>
-    <label class="field" style="margin-top:10px"><span>الوزن (جم)</span><input id="e_w" type="number" step="0.01" value="${p.weight}"></label>
-    <label class="field" style="margin-top:10px"><span>مصنعية الجرام</span><input id="e_mk" type="number" value="${p.makingPerGram}"></label>
+    <div class="two" style="margin-top:10px">
+      <label class="field"><span>الوزن (جم)</span><input id="e_w" type="number" step="0.01" value="${p.weight}"></label>
+      <label class="field"><span>مصنعية الجرام</span><input id="e_mk" type="number" value="${p.makingPerGram}"></label>
+    </div>
+    
+    <label class="check" style="margin-top:12px">
+      <input type="checkbox" id="e_old" ${p.alreadyInStock ? 'checked' : ''}>
+      <span>القطعة كانت موجودة بالمخزون مسبقاً (لا تخصم من الوارد)</span>
+    </label>
+
     <div class="two" style="margin-top:14px"><button class="btn soft" id="e_cancel">إلغاء</button><button class="btn gold" id="e_save">حفظ التعديل</button></div>`);
     
     $('#e_cancel').onclick=closeSheet;
@@ -626,14 +634,14 @@ function doLookup(s){guard(async()=>{
           serial: p.serial, 
           item: $('#e_item').value, 
           weight: $('#e_w').value, 
-          makingPerGram: $('#e_mk').value
+          makingPerGram: $('#e_mk').value,
+          alreadyInStock: $('#e_old').checked // نرسل القيمة الجديدة
         });
         toast('تم تعديل القطعة بنجاح', 'ok');
         doLookup(p.serial);
       })();
     };
   };
-})}
 
 $('#k_start').onclick=()=>guard(async()=>{
   const item=$('#k_item').value;
