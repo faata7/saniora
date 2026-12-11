@@ -7,7 +7,6 @@
 (function (root) {
   'use strict';
 
-  // Reed-Solomon / capacity tables (index = version 1..10, index 0 unused)
   var ECC_PER_BLOCK = {
     L: [-1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18],
     M: [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26],
@@ -38,7 +37,6 @@
     return Math.floor(numRawDataModules(ver) / 8) - ECC_PER_BLOCK[ecl][ver] * NUM_BLOCKS[ecl][ver];
   }
 
-  // ---- Reed-Solomon over GF(256) (poly 0x11D) ----
   function rsMultiply(x, y) {
     var z = 0;
     for (var i = 7; i >= 0; i--) {
@@ -77,7 +75,6 @@
     return out;
   }
 
-  // ---- Build data codewords (byte mode) ----
   function buildCodewords(bytes, ecl) {
     var ver, bits = [];
     function append(val, len) { for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); }
@@ -125,7 +122,6 @@
     return result;
   }
 
-  // ---- Matrix construction ----
   function Matrix(ver, ecl) {
     this.ver = ver; this.ecl = ecl;
     this.size = ver * 4 + 17;
@@ -136,9 +132,7 @@
       this.m.push(r); this.fn.push(f);
     }
   }
-  Matrix.prototype.setFn = function (x, y, dark) {
-    this.m[y][x] = dark; this.fn[y][x] = true;
-  };
+  Matrix.prototype.setFn = function (x, y, dark) { this.m[y][x] = dark; this.fn[y][x] = true; };
   Matrix.prototype.drawFunctionPatterns = function () {
     var size = this.size, i;
     for (i = 0; i < size; i++) { this.setFn(6, i, i % 2 === 0); this.setFn(i, 6, i % 2 === 0); }
@@ -150,8 +144,7 @@
           this.drawAlign(pos[i], pos[j]);
       }
     }
-    this.drawFormat(0);
-    this.drawVersion();
+    this.drawFormat(0); this.drawVersion();
   };
   Matrix.prototype.alignPositions = function () {
     var ver = this.ver;
@@ -226,7 +219,6 @@
       }
     }
   };
-  // Penalty score (rules N1..N4 of the QR specification)
   Matrix.prototype.penalty = function () {
     var size = this.size, m = this.m, score = 0, x, y, k;
     function lineScore(line) {
@@ -278,25 +270,21 @@
     };
   }
 
-  // Vector output: one <path> with every dark module as a 1x1 square (crisp when printed).
   function toSvg(text, ecl, opts) {
     opts = opts || {};
-    var qr = create(text, ecl), n = qr.size, d = [];
+    var qr = create(text, ecl), n = qr.size, rects = [];
     for (var y = 0; y < n; y++) {
-      var x = 0;
-      while (x < n) {
+      for (var x = 0; x < n; x++) {
         if (qr.get(x, y)) {
-          var x0 = x;
-          while (x < n && qr.get(x, y)) x++;
-          d.push('M' + x0 + ' ' + y + 'h' + (x - x0) + 'v1h-' + (x - x0) + 'z');
-        } else x++;
+          rects.push('<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="#000"/>');
+        }
       }
     }
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + n + ' ' + n + '"' +
       ' width="' + (opts.width || '100%') + '" height="' + (opts.height || '100%') + '"' +
       ' shape-rendering="crispEdges" preserveAspectRatio="xMidYMid meet">' +
       '<rect width="' + n + '" height="' + n + '" fill="#fff"/>' +
-      '<path d="' + d.join('') + '" fill="#000"/></svg>';
+      rects.join('') + '</svg>';
   }
 
   var api = { create: create, toSvg: toSvg };
