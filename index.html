@@ -265,4 +265,71 @@ function renderPrintList() {
 
     listDiv.innerHTML = filtered.map((item) => {
         const id = item.serial;
-        const isChecked = selectedPrintIds.has(String(id)) ? 'checked'
+        const isChecked = selectedPrintIds.has(String(id)) ? 'checked' : '';
+        return `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid var(--line);">
+            <label style="display:flex; align-items:center; gap:10px; width:100%; cursor:pointer;">
+                <input type="checkbox" data-id="${id}" ${isChecked} onchange="togglePrintSelection(this)" style="width:22px; height:22px;">
+                <div style="display:flex; flex-direction:column;">
+                    <strong>${id}</strong>
+                    <span style="font-size:12px; color:var(--mute);">${item.item} (${item.weight}g)</span>
+                </div>
+                <span style="font-size:11px; color:var(--mute); margin-right:auto;">${item.date || ''}</span>
+            </label>
+        </div>
+        `;
+    }).join('');
+}
+
+function togglePrintSelection(cb) {
+    const id = cb.getAttribute('data-id');
+    if (cb.checked) selectedPrintIds.add(id);
+    else selectedPrintIds.delete(id);
+}
+
+document.getElementById('p_generate').onclick = () => {
+    const container = document.getElementById('labelsContainer');
+    container.innerHTML = '';
+    
+    if (selectedPrintIds.size === 0) {
+        alert("الرجاء تحديد قطعة واحدة على الأقل.");
+        return;
+    }
+
+    const selectedItems = printItems.filter(item => selectedPrintIds.has(String(item.serial)));
+
+    selectedItems.forEach((item) => {
+        const qrData = `ID:${item.serial}|W:${item.weight}|K:${item.karat}`;
+        const qrSvg = QRCode.toSvg(qrData, "H", { width: '100%', height: '100%' });
+
+        const label = document.createElement('div');
+        label.className = 'label-wrapper';
+        label.innerHTML = `
+            <div class="label-body">
+                <div class="logo-section">
+                    <div class="brand-name">السنورة</div>
+                    <div class="brand-line"></div>
+                    <div class="brand-sub">للمصوغات<br>والمجوهرات</div>
+                </div>
+                <div class="data-section">
+                    <div class="qr-box">${qrSvg}</div>
+                    <div class="item-data">
+                        W: ${item.weight}g<br>
+                        K: ${item.karat}<br>
+                        S-XXX
+                    </div>
+                </div>
+            </div>
+            <div class="label-tail">
+                <div class="tail-inner"></div>
+            </div>
+        `;
+        container.appendChild(label);
+    });
+};
+
+document.getElementById('p_print').onclick = () => window.print();
+document.getElementById('p_refresh').onclick = loadPrintData;
+</script>
+</body>
+</html>
