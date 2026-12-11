@@ -12,6 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<!-- مكتبة الـ QR المحلية -->
+<script src="qrcode.js"></script>
 <style>
 :root{
   --navy:#1F2A44;--navy2:#2C3B5E;--gold:#C9A227;--gold2:#E8C75A;--bg:#F5F3EE;--card:#fff;
@@ -105,7 +107,7 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0}
 ul.clean{list-style:none;margin:6px 0 0;padding:0}
 ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
 
-.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:12;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(20,30,60,.06)}
+.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:12;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(20,30,60,.06)}
 .tabbar button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mute);font-size:11.5px;font-weight:600;padding:6px 0;border-radius:12px}
 .tabbar button.on{color:var(--navy)}
 .tabbar button.on svg{stroke:var(--gold);stroke-width:2.2}
@@ -132,6 +134,58 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
 #toast.bad{background:var(--bad)}
 #toast.ok{background:var(--ok)}
 .empty{text-align:center;color:var(--mute);padding:20px 8px}
+
+/* ==========================================
+   ستايلات الطباعة والليبلات (جديد)
+   ========================================== */
+   .print-area {
+       background: #fff;
+       padding: 10mm;
+       margin-top: 15px;
+       border-radius: 8px;
+       box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+   }
+   .label-wrapper {
+       width: 70mm; height: 22mm; display: flex; flex-direction: row;
+       box-sizing: border-box; border: 0.1mm dashed #ccc; 
+       margin-bottom: 4mm; background: #fff;
+   }
+   .label-body {
+       width: 40mm; height: 22mm; padding: 1mm; box-sizing: border-box;
+       display: flex; flex-direction: row; justify-content: space-between;
+       align-items: center; border-left: 0.2mm dashed #999;
+   }
+   .logo-section {
+       width: 20mm; height: 100%; display: flex; flex-direction: column;
+       justify-content: center; align-items: center; text-align: center;
+   }
+   .brand-name { font-size: 11pt; font-weight: bold; line-height: 1; margin-bottom: 0.5mm; color:#000; }
+   .brand-sub { font-size: 4pt; line-height: 1; color:#000; }
+   .brand-line { width: 8mm; height: 0.3mm; background-color: #000; margin: 0.5mm 0; }
+   
+   .data-section {
+       width: 18mm; height: 100%; display: flex; flex-direction: column;
+       align-items: flex-end; justify-content: center;
+   }
+   .qr-box { width: 10mm; height: 10mm; margin-bottom: 1mm; }
+   .qr-box svg { width: 100%; height: 100%; display: block; }
+   .item-data { font-size: 5.5pt; font-weight: bold; line-height: 1.1; text-align: left; direction: ltr; width: 100%; color:#000; }
+
+   .label-tail { width: 30mm; height: 22mm; display: flex; align-items: center; }
+   .tail-inner { width: 30mm; height: 4mm; border-top: 0.2mm dashed #999; border-bottom: 0.2mm dashed #999; }
+
+   @media print {
+       body { background-color: #fff; margin: 0; padding: 0; }
+       .appbar, .tabbar, .controls, .sec-title, .card { display: none !important; }
+       main { padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
+       .screen { padding: 0 !important; margin: 0 !important; }
+       .print-area { 
+           box-shadow: none; margin: 0; padding: 0; 
+           display: flex; flex-wrap: wrap; align-content: flex-start; gap: 3mm; width: 100%;
+       }
+       .label-wrapper { margin-bottom: 0; }
+   }
+
 </style>
 </head>
 <body>
@@ -270,485 +324,4 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
     <h3>البحث بالوزن</h3>
     <div class="two">
       <label class="field"><span>الصنف</span><select id="q_l_item"></select></label>
-      <label class="field"><span>التاجر / المورد</span><select id="q_l_src"></select></label>
-    </div>
-    <label class="field" style="margin-top:10px"><span>الوزن (جم)</span><input id="q_l_w" type="number" step="0.01" inputmode="decimal"></label>
-    <button class="btn soft" id="q_l_find" style="margin-top:12px">ابحث عن القطعة</button>
-    <div id="q_l_list" style="margin-top:10px"></div>
-  </div>
-
-  <div id="q_card" hidden></div>
-</section>
-
-<section id="check" class="screen" hidden>
-  <div class="card">
-    <h3>جرد بالكاميرا</h3>
-    <p class="muted" style="margin:0 0 10px">امسح كل القطع اللي قدامك، وهنقارنها بالمسجل ونطلّع الناقص.</p>
-    <label class="field"><span>الصنف</span><select id="k_item"></select></label>
-    <button class="btn" id="k_start" style="margin-top:12px">ابدأ الجرد</button>
-  </div>
-  <div class="card" id="k_res" hidden></div>
-</section>
-</main>
-
-<nav class="tabbar" id="tabbar">
-  <button data-go="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>الرئيسية</button>
-  <button data-go="receive"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>استلام</button>
-  <button data-go="sell"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a2.5 2.5 0 0 0-2.5-1.5c-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2a2.6 2.6 0 0 1-2.6-1.5M12 6v2M12 16v2"/></svg>بيع</button>
-  <button data-go="lookup"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>استعلام</button>
-  <button data-go="check"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>جرد</button>
-</nav>
-
-<div id="scanner" hidden>
-  <div class="bar"><b id="scanTitle">وجّه الكاميرا على الـ QR أو الباركود</b><button class="icon-btn" id="scanClose" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div id="reader"></div>
-  <div id="scanInfo" hidden></div>
-  <div class="scan-tools">
-    <button class="btn soft" id="scanTorch">💡 كشاف</button>
-    <button class="btn soft" id="scanManual">⌨ إدخال يدوي</button>
-  </div>
-</div>
-
-<div id="sheetBg" class="sheet-bg" hidden><div class="sheet" id="sheet"></div></div>
-<div id="busy" hidden><div class="spin"></div></div>
-<div id="toast" hidden></div>
-
-<script>
-const $=s=>document.querySelector(s);
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
-let cfg=JSON.parse(localStorage.getItem('sn_cfg')||'{}');
-let meta=null,cur=null,sessionCount=0,deferredInstall=null;
-
-async function api(action,data,silent){
-  if(!silent)$('#busy').hidden=false;
-  try{
-    const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:cfg.key,action:action},data||{}))});
-    const j=await r.json();
-    if(!j.ok)throw new Error(j.error||'حدث خطأ');
-    return j;
-  }finally{$('#busy').hidden=true}
-}
-function toast(msg,kind){const t=$('#toast');t.textContent=msg;t.className=kind||'';t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3400)}
-async function guard(fn){try{await fn()}catch(e){beep(false);toast(e.message&&e.message!=='Failed to fetch'?e.message:'تعذر الاتصال — تأكد من الإنترنت',"bad")}}
-let actx;function beep(ok){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=ok?880:220;g.gain.value=.07;o.start();setTimeout(()=>o.stop(),ok?90:240)}catch(e){}if(navigator.vibrate)navigator.vibrate(ok?50:[80,60,80])}
-
-function show(id){
-  document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!==id);
-  document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));
-  $('#tabbar').hidden=(id==='setup'&&!meta);
-  window.scrollTo(0,0);
-}
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>enter(b.dataset.go));
-$('#gear').onclick=()=>{$('#c_url').value=cfg.url||'';$('#c_key').value=cfg.key||'';$('#c_re').value=cfg.re||'';$('#installCard').hidden=!deferredInstall;show('setup')};
-function enter(id){
-  if(id==='home')loadHome();
-  if(id==='receive')resetReceive();
-  if(id==='sell')resetSell();
-  if(id==='lookup'){
-    $('#q_serial').value='';
-    $('#q_card').hidden=true;
-    $('#q_lostbox').hidden=true;
-  }
-  if(id==='check')$('#k_res').hidden=true;
-  show(id);
-}
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
-$('#installBtn').onclick=async()=>{if(deferredInstall){deferredInstall.prompt();deferredInstall=null;$('#installCard').hidden=true}};
-
-function extractSerial(raw){
-  raw=String(raw).trim();
-  if(cfg.re){try{const m=raw.match(new RegExp(cfg.re,'i'));if(m&&m[1])return m[1].trim()}catch(e){}}
-  try{
-    const u=new URL(raw);
-    for(const k of ['sn','serial','s','id','code','no','number']){const v=u.searchParams.get(k);if(v)return v.trim()}
-    const seg=u.pathname.split('/').filter(Boolean).pop();
-    if(seg)return decodeURIComponent(seg).trim();
-  }catch(e){}
-  return raw;
-}
-
-let qr=null,lastCode='',lastTime=0,torchOn=false;
-async function openScanner(cb,opts){
-  opts=opts||{};
-  $('#scanner').hidden=false;
-  $('#scanInfo').hidden=!opts.info;
-  $('#scanTitle').textContent=opts.title||'وجّه الكاميرا على الـ QR أو الباركود';
-  qr=new Html5Qrcode('reader');
-  openScanner.cb=cb;openScanner.opts=opts;
-  
-  const formats = [
-    Html5QrcodeSupportedFormats.QR_CODE,
-    Html5QrcodeSupportedFormats.CODE_128,
-    Html5QrcodeSupportedFormats.CODE_39,
-    Html5QrcodeSupportedFormats.EAN_13,
-    Html5QrcodeSupportedFormats.EAN_8,
-    Html5QrcodeSupportedFormats.UPC_A,
-    Html5QrcodeSupportedFormats.UPC_E,
-    Html5QrcodeSupportedFormats.ITF
-  ];
-
-  try{
-    await qr.start(
-      {facingMode:'environment'},
-      {
-        fps: 15, 
-        qrbox: (w,h) => {const s=Math.floor(Math.min(w,h)*0.7);return{width:s,height:s}}, 
-        aspectRatio: 1.0,
-        formatsToSupport: formats
-      },
-      text => {
-        const now=Date.now();
-        if(text===lastCode&&now-lastTime<1800)return;
-        lastCode=text;lastTime=now;
-        beep(true);
-        const s=extractSerial(text);
-        if(!opts.continuous)closeScanner();
-        cb(s,text);
-      },
-      () => {}
-    );
-  }catch(e){
-    console.error(e);
-    toast('تعذر فتح الكاميرا. تأكد من السماح للمتصفح باستخدام الكاميرا، وأن الرابط يبدأ بـ https','bad');
-    closeScanner();
-  }
-}
-async function closeScanner(){
-  $('#scanner').hidden=true;torchOn=false;
-  if(qr){try{await qr.stop()}catch(e){}try{qr.clear()}catch(e){}qr=null}
-  if(closeScanner.after){const f=closeScanner.after;closeScanner.after=null;f()}
-}
-$('#scanClose').onclick=()=>closeScanner();
-$('#scanTorch').onclick=async()=>{try{torchOn=!torchOn;await qr.applyVideoConstraints({advanced:[{torch:torchOn}]})}catch(e){torchOn=false;toast('الكشاف غير مدعوم في هذا الجهاز','bad')}};
-$('#scanManual').onclick=()=>{const v=prompt('اكتب الرقم التسلسلي');if(v&&v.trim()){const cb=openScanner.cb,o=openScanner.opts||{};if(!o.continuous)closeScanner();cb(v.trim(),v.trim())}};
-
-function openSheet(html){$('#sheet').innerHTML=html;$('#sheetBg').hidden=false}
-function closeSheet(){$('#sheetBg').hidden=true}
-$('#sheetBg').onclick=e=>{if(e.target.id==='sheetBg')closeSheet()};
-
-$('#c_save').onclick=()=>guard(async()=>{
-  cfg={url:$('#c_url').value.trim(),key:$('#c_key').value.trim(),re:$('#c_re').value.trim()};
-  localStorage.setItem('sn_cfg',JSON.stringify(cfg));
-  await loadMeta();
-  enter('home');
-});
-
-async function loadMeta(){
-  meta=await api('meta');
-  const opts=meta.items.map(i=>`<option>${esc(i.name)}</option>`).join('');
-  $('#r_item').innerHTML=opts;
-  $('#f_item').innerHTML=opts;
-  $('#l_item').innerHTML='<option value="">كل الأصناف</option>'+opts;
-  $('#k_item').innerHTML='<option value="">كل الأصناف</option>'+opts;
-  $('#q_l_item').innerHTML='<option value="">كل الأصناف</option>'+opts; 
-  $('#q_l_src').innerHTML='<option value="">كل التجار</option>'+meta.sources.map(x=>`<option>${esc(x)}</option>`).join('');
-  $('#srcList').innerHTML=meta.sources.map(x=>`<option value="${esc(x)}">`).join('');
-  setGold(meta.goldToday);
-}
-function setGold(v){if(v){$('#goldVal').textContent=fmt(v);$('#goldChip').hidden=false}}
-const karatOf=name=>{const i=meta.items.find(x=>x.name===name);return i?i.karat:0};
-
-async function loadHome(){
-  try{
-    const j=await api('summary',null,true);
-    setGold(j.goldToday);
-    $('#hCount').textContent=fmt(j.inStock);
-    $('#hWeight').textContent=fmt(j.weight);
-    $('#hMaking').textContent=fmt(j.makingStock);
-    $('#hSold').textContent=fmt(j.soldToday);
-    $('#hProfit').textContent=fmt(j.profitToday);
-    const max=Math.max.apply(null,j.items.map(i=>i.count).concat([1]));
-    $('#hItems').innerHTML=j.items.length?j.items.map(i=>`<div class="bar-row"><b>${esc(i.item)}</b><span>${i.count} قطعة · ${fmt(i.weight)} جم</span><div class="bar"><i style="width:${Math.round(i.count/max*100)}%"></i></div></div>`).join(''):'<div class="empty">لا توجد قطع مسجلة بعد — ابدأ بـ "استلام قطعة"</div>';
-  }catch(e){$('#hItems').innerHTML='<div class="empty">تعذر تحميل الملخص</div>'}
-}
-$('#hRefresh').onclick=loadHome;
-$('#qSell').onclick=()=>{enter('sell');$('#s_scan').click()};
-$('#qReceive').onclick=()=>{enter('receive');$('#r_scan').click()};
-
-let rDef={item:'',mk:'',src:''};
-function resetReceive(){
-  $('#r_serial').value='';$('#r_msg').hidden=true;$('#r_form').hidden=true;
-  $('#r_session').hidden=!sessionCount;if(sessionCount)$('#r_session').textContent='تم استلام '+sessionCount+' قطعة في هذه الجلسة ✔';
-}
-$('#r_scan').onclick=()=>openScanner(s=>{$('#r_serial').value=s;checkReceive()});
-$('#r_serial').onchange=checkReceive;
-function showMsg(el,text,kind){el.hidden=false;el.className='alert '+(kind||'');el.textContent=text}
-function checkReceive(){guard(async()=>{
-  const s=$('#r_serial').value.trim();if(!s)return;
-  const j=await api('lookup',{serial:s});
-  if(j.found){$('#r_form').hidden=true;showMsg($('#r_msg'),'مسجلة بالفعل: '+j.piece.item+' — '+fmt(j.piece.weight)+' جم — '+j.piece.status,'bad');return}
-  showMsg($('#r_msg'),'رقم جديد — أكمل البيانات','ok');
-  $('#r_form').hidden=false;
-  if(rDef.item)$('#r_item').value=rDef.item;
-  $('#r_mk').value=rDef.mk;$('#r_src').value=rDef.src;
-  $('#r_w').value='';$('#r_note').value='';$('#r_old').checked=false;
-  rCalc();$('#r_w').focus();
-})}
-function rCalc(){
-  const w=+$('#r_w').value||0,mk=+$('#r_mk').value||0;
-  $('#r_calc').innerHTML=`<div class="r"><span>إجمالي المصنعية المدفوعة</span><b>${fmt(w*mk)}</b></div>`;
-}
-['#r_w','#r_mk'].forEach(s=>$(s).oninput=rCalc);
-$('#r_save').onclick=()=>guard(async()=>{
-  const d={serial:$('#r_serial').value.trim(),item:$('#r_item').value,weight:$('#r_w').value,makingPerGram:$('#r_mk').value,source:$('#r_src').value.trim(),note:$('#r_note').value.trim(),alreadyInStock:$('#r_old').checked};
-  if(!d.weight)throw new Error('اكتب الوزن');
-  await api('receive',d);
-  sessionCount++;rDef={item:d.item,mk:d.makingPerGram,src:d.source};
-  
-  openSheet(`<h3 style="color:var(--ok)">✅ تم استلام القطعة</h3>
-  <div class="muted" style="margin-bottom:14px">الرقم: ${esc(d.serial)} — ${esc(d.item)}</div>
-  <button class="btn ghost" id="sh_edit_new" style="margin-bottom:8px">تعديل بيانات هذه القطعة ✏️</button>
-  <button class="btn gold" id="sh_next_scan">استلام قطعة أخرى 📷</button>`);
-  
-  $('#sh_edit_new').onclick = () => {
-    closeSheet();
-    enter('lookup');
-    $('#q_serial').value = d.serial;
-    doLookup(d.serial);
-  };
-  
-  $('#sh_next_scan').onclick = () => {
-    closeSheet();
-    resetReceive();
-    setTimeout(()=>$('#r_scan').click(), 300);
-  };
-});
-
-function resetSell(){
-  cur=null;$('#s_serial').value='';$('#s_msg').hidden=true;$('#s_form').hidden=true;$('#s_lostbox').hidden=true;$('#s_done').hidden=true;$('#s_find').hidden=false;$('#l_list').innerHTML='';
-}
-$('#s_scan').onclick=()=>openScanner(s=>{$('#s_serial').value=s;loadSale(s,false)});
-$('#s_serial').onchange=()=>loadSale($('#s_serial').value.trim(),false);
-$('#s_lost').onclick=()=>{resetSell();$('#s_lostbox').hidden=false};
-function pieceCard(p,extra){
-  const badge=p.status==='مباع'?'<span class="badge out">مباعة</span>':'<span class="badge in">في المخزن</span>';
-  return `<div class="top"><div><h2>${esc(p.item)}</h2><small>${esc(p.serial)}</small></div>${badge}</div>
-  <div class="kv"><div><small>الوزن</small><b>${fmt(p.weight)} جم</b></div><div><small>العيار</small><b>${p.karat}</b></div>
-  <div><small>مصنعية الجرام</small><b>${fmt(p.makingPerGram)}</b></div><div><small>إجمالي المصنعية</small><b>${fmt(p.makingTotal)}</b></div>
-  ${extra||''}</div>`;
-}
-function loadSale(serial,noLabel){guard(async()=>{
-  if(!serial)return;
-  const j=await api('lookup',{serial:serial});
-  if(!j.found){showMsg($('#s_msg'),'الرقم غير مسجل — استلمه أولاً من تبويب "استلام".','bad');$('#s_form').hidden=true;return}
-  const p=j.piece;
-  if(p.status==='مباع'){showMsg($('#s_msg'),'هذه القطعة مباعة بالفعل بتاريخ '+p.saleDate,'bad');$('#s_form').hidden=true;return}
-  $('#s_msg').hidden=true;$('#s_lostbox').hidden=true;
-  cur={mode:'piece',piece:p,noLabel:noLabel};
-  $('#s_serial').value=p.serial;
-  $('#s_piece').innerHTML=pieceCard(p,`<div><small>أقل سعر اليوم</small><b>${fmt(p.minPrice)}</b></div><div><small>أيام في المخزن</small><b>${esc(p.days)}</b></div>`);
-  $('#s_loose').hidden=true;
-  $('#f_chips').innerHTML=`<button class="pchip" data-p="${Math.round(p.minPrice)}"><small>الأدنى</small>${fmt(p.minPrice)}</button><button class="pchip" data-p="${Math.round(p.suggested)}"><small>المقترح</small>${fmt(p.suggested)}</button>`;
-  document.querySelectorAll('#f_chips .pchip').forEach(b=>b.onclick=()=>{$('#f_price').value=b.dataset.p;calc()});
-  $('#f_price').value=p.suggested?Math.round(p.suggested):'';
-  $('#f_gold').value=meta.goldToday||'';
-  ['#f_sk','#f_sw','#f_paid','#f_note'].forEach(s=>$(s).value='');
-  $('#s_form').hidden=false;calc();
-})}
-$('#l_find').onclick=()=>guard(async()=>{
-  const w=$('#l_w').value;if(!w)throw new Error('اكتب الوزن');
-  const j=await api('candidates',{item:$('#l_item').value,weight:w});
-  const box=$('#l_list');box.innerHTML='';
-  if(!j.candidates.length)box.innerHTML='<div class="alert" style="margin-top:10px">لا توجد قطعة مرقّمة بهذا الوزن.</div>';
-  j.candidates.forEach(c=>{
-    const b=document.createElement('button');b.className='cand';
-    b.innerHTML=`<span><b>${esc(c.item)}</b> — ${fmt(c.weight)} جم<br><small>${esc(c.serial)} · فرق ${fmt(c.diff)} جم</small></span><span>اختيار ‹</span>`;
-    b.onclick=()=>loadSale(c.serial,true);
-    box.appendChild(b);
-  });
-  const none=document.createElement('button');none.className='btn ghost';none.style.marginTop='12px';
-  none.textContent=j.candidates.length?'ليست القطعة — بيع كقطعة غير مرقمة':'بيع كقطعة غير مرقمة';
-  none.onclick=()=>{
-    cur={mode:'loose'};$('#s_lostbox').hidden=true;
-    $('#s_piece').innerHTML='<div class="top"><div><h2>قطعة غير مرقمة</h2><small>تُخصم من المخزون العام</small></div><span class="badge warn">بدون سيريال</span></div>';
-    $('#s_loose').hidden=false;$('#f_item').value=$('#l_item').value||meta.items[0].name;$('#f_w').value=$('#l_w').value;
-    $('#f_chips').innerHTML='';$('#f_price').value='';$('#f_gold').value=meta.goldToday||'';
-    ['#f_sk','#f_sw','#f_paid','#f_note'].forEach(s=>$(s).value='');
-    $('#s_form').hidden=false;calc();
-  };
-  box.appendChild(none);
-});
-function saleNumbers(){
-  const price=+$('#f_price').value||0,gold=+$('#f_gold').value||0,paid=+$('#f_paid').value||0,sw=+$('#f_sw').value||0,sk=+$('#f_sk').value||0;
-  let w,k,cost=0;
-  if(cur.mode==='piece'){w=cur.piece.weight;k=cur.piece.karat;cost=cur.piece.makingTotal}
-  else{w=+$('#f_w').value||0;k=karatOf($('#f_item').value)}
-  const raw=w*k/21*gold;
-  const mk=price-paid+sw*sk/21*gold-raw;
-  return{price,gold,paid,sw,sk,w,k,cost,raw,mk,profit:mk-cost};
-}
-function calc(){
-  if(!cur)return;
-  const n=saleNumbers();
-  let h=`<div class="r"><span>قيمة الذهب الخام (عيار 21)</span><b>${fmt(n.raw)}</b></div><div class="r"><span>مصنعية البيع</span><b>${fmt(n.mk)}</b></div>`;
-  if(cur.mode==='piece')h+=`<div class="r"><span>المصنعية المدفوعة</span><b>${fmt(n.cost)}</b></div><div class="r profit ${n.profit>=0?'pos':'neg'}"><span>ربح المصنعيات</span><b>${fmt(n.profit)}</b></div>`;
-  if(cur.mode==='piece'&&n.price&&cur.piece.minPrice&&n.price<cur.piece.minPrice)h+='<div class="alert bad" style="margin-top:8px">⚠ السعر أقل من الحد الأدنى للتكلفة</div>';
-  $('#f_calc').innerHTML=h;
-}
-['#f_price','#f_gold','#f_paid','#f_sw','#f_sk','#f_w','#f_item'].forEach(s=>$(s).oninput=calc);
-$('#f_ok').onclick=()=>{
-  if(!cur)return;
-  const n=saleNumbers();
-  if(!n.price){toast('اكتب سعر البيع','bad');return}
-  const title=cur.mode==='piece'?esc(cur.piece.item)+' — '+fmt(cur.piece.weight)+' جم':'قطعة غير مرقمة';
-  openSheet(`<h3>تأكيد البيع</h3><div class="muted" style="margin-bottom:10px">${title}</div>
-  <div class="result"><div class="r"><span>سعر البيع</span><b>${fmt(n.price)}</b></div><div class="r"><span>مصنعية البيع</span><b>${fmt(n.mk)}</b></div>${cur.mode==='piece'?`<div class="r profit ${n.profit>=0?'pos':'neg'}"><span>ربح المصنعيات</span><b>${fmt(n.profit)}</b></div>`:''}</div>
-  <div class="two" style="margin-top:14px"><button class="btn soft" id="sh_cancel">رجوع</button><button class="btn gold" id="sh_ok">تأكيد</button></div>`);
-  $('#sh_cancel').onclick=closeSheet;
-  $('#sh_ok').onclick=()=>{closeSheet();doSell()};
-};
-function doSell(){guard(async()=>{
-  const d={price:$('#f_price').value,goldPrice:$('#f_gold').value,paid:$('#f_paid').value,scrapKarat:$('#f_sk').value,scrapWeight:$('#f_sw').value,note:$('#f_note').value.trim()};
-  let profit=null,label;
-  if(cur.mode==='piece'){d.serial=cur.piece.serial;d.noLabel=cur.noLabel;const j=await api('sell',d);profit=j.piece&&j.piece.profit;label=cur.piece.item+' — '+fmt(cur.piece.weight)+' جم'}
-  else{d.item=$('#f_item').value;d.weight=$('#f_w').value;await api('sellLoose',d);label=d.item+' — '+fmt(d.weight)+' جم (غير مرقمة)'}
-  beep(true);
-  $('#s_form').hidden=true;$('#s_find').hidden=true;$('#s_lostbox').hidden=true;
-  $('#s_done').hidden=false;
-  $('#s_done').innerHTML=`<div style="text-align:center;padding:8px 0"><div style="font-size:46px">✅</div><h3 style="margin:4px 0">تم تسجيل البيع</h3><div class="muted">${esc(label)}</div>${profit!==null?`<div class="profit ${profit>=0?'pos':'neg'}" style="font-size:22px;font-weight:800;margin-top:8px">ربح المصنعيات ${fmt(profit)}</div>`:''}</div>
-  <button class="btn gold" id="d_next" style="margin-top:12px">بيع قطعة أخرى</button><button class="btn soft" id="d_home" style="margin-top:8px">الرئيسية</button>`;
-  $('#d_next').onclick=()=>{resetSell();$('#s_scan').click()};
-  $('#d_home').onclick=()=>enter('home');
-})}
-
-$('#q_scan').onclick=()=>openScanner(s=>{$('#q_serial').value=s;doLookup(s)});
-$('#q_serial').onchange=()=>doLookup($('#q_serial').value.trim());
-
-$('#q_lost').onclick=()=>{
-  $('#q_card').hidden=true;
-  $('#q_lostbox').hidden=false;
-  $('#q_l_list').innerHTML='';
-};
-
-$('#q_l_find').onclick=()=>guard(async()=>{
-  const w=$('#q_l_w').value;if(!w)throw new Error('اكتب الوزن');
-  const j=await api('candidates',{item:$('#q_l_item').value,source:$('#q_l_src').value,weight:w});
-  const box=$('#q_l_list');box.innerHTML='';
-  
-  if(!j.candidates.length) box.innerHTML='<div class="alert" style="margin-top:10px">لا توجد قطعة في المخزن مطابقة لهذا البحث.</div>';
-  
-  j.candidates.forEach(c=>{
-    const b=document.createElement('button');b.className='cand';
-    b.innerHTML=`<span><b>${esc(c.item)}</b> — ${fmt(c.weight)} جم<br><small>${esc(c.serial)} · ${esc(c.source||'بدون تاجر')} · فرق ${fmt(c.diff)} جم</small></span><span>عرض ‹</span>`;
-    b.onclick=()=>{
-      $('#q_lostbox').hidden=true;
-      $('#q_serial').value=c.serial;
-      doLookup(c.serial);
-    };
-    box.appendChild(b);
-  });
-});
-
-function doLookup(s){guard(async()=>{
-  if(!s)return;
-  const j=await api('lookup',{serial:s});
-  const c=$('#q_card');c.hidden=false;
-  if(!j.found){c.innerHTML='<div class="card"><div class="alert bad">الرقم غير مسجل في تاب القطع.</div></div>';return}
-  const p=j.piece;let extra;
-  if(p.status==='مباع')extra=`<div><small>تاريخ البيع</small><b>${esc(p.saleDate)}</b></div><div><small>سعر البيع</small><b>${fmt(p.salePrice)}</b></div><div><small>مصنعية البيع</small><b>${fmt(p.makingRevenue)}</b></div><div><small>ربح المصنعيات</small><b>${fmt(p.profit)}</b></div>`;
-  else extra=`<div><small>أقل سعر اليوم</small><b>${fmt(p.minPrice)}</b></div><div><small>السعر المقترح</small><b>${fmt(p.suggested)}</b></div><div><small>أيام في المخزن</small><b>${esc(p.days)}</b></div><div><small>المصدر</small><b>${esc(p.source||'—')}</b></div>`;
-  
-  let buttons = '';
-  if(p.status === 'مباع') {
-    buttons = `<button class="btn soft" id="q_return" style="margin-top:12px; border-color:var(--bad); color:var(--bad)">إرجاع القطعة للمخزن 🔙</button>`;
-  } else {
-    buttons = `<button class="btn gold" id="q_sell" style="margin-top:12px">بيع هذه القطعة</button>
-               <button class="btn ghost" id="q_edit" style="margin-top:8px">تعديل بيانات القطعة ✏️</button>
-               <button class="btn soft" id="q_del" style="margin-top:8px; color:var(--bad); border-color:var(--bad)">إزالة الـ QR (إرجاع لبدون باركود) 🗑️</button>`;
-  }
-
-  c.innerHTML=`<div class="piece">${pieceCard(p,extra)}</div>${buttons}`;
-  
-  if($('#q_sell'))$('#q_sell').onclick=()=>{enter('sell');$('#s_serial').value=p.serial;loadSale(p.serial,false)};
-  
-  if($('#q_return'))$('#q_return').onclick=()=>{
-    if(confirm('هل أنت متأكد من إرجاع هذه القطعة للمخزن وحذف فاتورة البيع؟')) {
-      guard(async()=>{
-        await api('returnPiece', {serial: p.serial});
-        toast('تم إرجاع القطعة للمخزن بنجاح', 'ok');
-        doLookup(p.serial);
-      })();
-    }
-  };
-
-  if($('#q_del'))$('#q_del').onclick=()=>{
-    if(confirm('هل أنت متأكد من إزالة هذا الباركود؟ سيتم نقل القطعة للمخزون العام (بدون QR).')) {
-      guard(async()=>{
-        await api('deletePiece', {serial: p.serial});
-        toast('تم إزالة الباركود بنجاح', 'ok');
-        $('#q_card').hidden=true;
-        $('#q_serial').value='';
-      })();
-    }
-  };
-
-  if($('#q_edit'))$('#q_edit').onclick=()=>{
-    openSheet(`<h3>تعديل بيانات القطعة</h3>
-    <label class="field"><span>الصنف</span><select id="e_item">${meta.items.map(i=>`<option ${i.name===p.item?'selected':''}>${esc(i.name)}</option>`).join('')}</select></label>
-    <div class="two" style="margin-top:10px">
-      <label class="field"><span>الوزن (جم)</span><input id="e_w" type="number" step="0.01" value="${p.weight}"></label>
-      <label class="field"><span>مصنعية الجرام</span><input id="e_mk" type="number" value="${p.makingPerGram}"></label>
-    </div>
-    
-    <label class="check" style="margin-top:12px">
-      <input type="checkbox" id="e_old" ${p.alreadyInStock ? 'checked' : ''}>
-      <span>القطعة كانت موجودة بالمخزون مسبقاً (لا تخصم من الوارد)</span>
-    </label>
-
-    <div class="two" style="margin-top:14px"><button class="btn soft" id="e_cancel">إلغاء</button><button class="btn gold" id="e_save">حفظ التعديل</button></div>`);
-    
-    $('#e_cancel').onclick=closeSheet;
-    $('#e_save').onclick=()=>{
-      closeSheet();
-      guard(async()=>{
-        await api('editPiece', {
-          serial: p.serial, 
-          item: $('#e_item').value, 
-          weight: $('#e_w').value, 
-          makingPerGram: $('#e_mk').value,
-          alreadyInStock: $('#e_old').checked
-        });
-        toast('تم تعديل القطعة بنجاح', 'ok');
-        doLookup(p.serial);
-      })();
-    };
-  };
-})}
-
-$('#k_start').onclick=()=>guard(async()=>{
-  const item=$('#k_item').value;
-  const j=await api('stock',{item:item});
-  if(!j.pieces.length){toast('لا توجد قطع مرقّمة في المخزن لهذا الصنف','bad');return}
-  const expected={};j.pieces.forEach(p=>expected[p.serial.toUpperCase()]=p);
-  const seen={},unknown=[];
-  const upd=()=>{
-    const n=Object.keys(seen).length;
-    $('#scanInfo').innerHTML='تم مسح <b>'+n+'</b> من <b>'+j.pieces.length+'</b> قطعة'+(unknown.length?'<br><span style="color:var(--bad)">غير مسجلة/مباعة: '+unknown.map(esc).join('، ')+'</span>':'');
-  };
-  upd();
-  closeScanner.after=()=>{
-    const missing=j.pieces.filter(p=>!seen[p.serial.toUpperCase()]);
-    const n=Object.keys(seen).length;
-    let h=`<h3>نتيجة الجرد${item?' — '+esc(item):''}</h3><div class="alert ${missing.length?'':'ok'}">موجود ${n} من ${j.pieces.length}</div>`;
-    h+=missing.length?`<div style="margin-top:12px;font-weight:700;color:var(--bad)">ناقص (${missing.length})</div><ul class="clean">${missing.map(p=>`<li><span>${esc(p.serial)}</span><span>${esc(p.item)} · ${fmt(p.weight)} جم</span></li>`).join('')}</ul><button class="btn soft" id="k_copy" style="margin-top:10px">نسخ قائمة الناقص</button>`:'<div class="alert ok" style="margin-top:10px">لا يوجد ناقص ✔</div>';
-    if(unknown.length)h+=`<div style="margin-top:12px;font-weight:700;color:var(--bad)">أرقام ممسوحة غير مسجلة أو مباعة</div><ul class="clean">${unknown.map(u=>`<li><span>${esc(u)}</span></li>`).join('')}</ul>`;
-    const c=$('#k_res');c.innerHTML=h;c.hidden=false;
-    if($('#k_copy'))$('#k_copy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(missing.map(p=>p.serial+' - '+p.item+' - '+p.weight+' جم').join('\n'));toast('تم النسخ','ok')};
-  };
-  await openScanner(s=>{
-    const key=s.toUpperCase();
-    if(expected[key]){seen[key]=true}else if(unknown.indexOf(s)<0){unknown.push(s)}
-    upd();
-  },{continuous:true,info:true,title:'جرد — امسح كل القطع ثم أغلق'});
-});
-
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-(async function(){
-  if(!cfg.url||!cfg.key){show('setup');return}
-  try{await loadMeta();enter('home')}
-  catch(e){toast('تعذر الاتصال — راجع الإعدادات','bad');$('#c_url').value=cfg.url||'';$('#c_key').value=cfg.key||'';$('#c_re').value=cfg.re||'';show('setup')}
-})();
-</script>
-</body>
-</html>
+      <label class="field"><span>التاجر / الم
