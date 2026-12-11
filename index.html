@@ -29,16 +29,13 @@
         .btn-primary { background: var(--dark); color: #fff; }
         .btn-gold { background: var(--gold); color: #000; }
 
-        /* شريط الفلترة */
         .filter-bar { background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 15px; }
         
-        /* قائمة اختيار القطع */
         .item-list { background: #fff; border-radius: 8px; overflow: hidden; max-height: 350px; overflow-y: auto; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
         .item-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; border-bottom: 1px solid #eee; }
         .item-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--gold); }
         .item-date { font-size: 11px; color: #888; margin-right: auto; margin-left: 10px; }
 
-        /* تصميم الليبلات */
         .page-container { background-color: #fff; width: 190mm; margin: 0 auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 5mm; padding: 5mm; box-sizing: border-box; box-shadow: 0 0 15px rgba(0,0,0,0.1); }
         .label-wrapper { width: 70mm; height: 22mm; display: flex; flex-direction: row; box-sizing: border-box; border: 0.1mm dashed #ccc; background-color: #fff; }
         .label-body { width: 40mm; height: 22mm; padding: 1mm; box-sizing: border-box; display: flex; flex-direction: row; justify-content: space-between; align-items: center; border-left: 0.2mm dashed #999; }
@@ -78,7 +75,6 @@
                     <label>🔍 تصفية حسب البند (النوع):</label>
                     <select id="filterItemName" onchange="renderItemList()">
                         <option value="ALL">كل البنود</option>
-                        <!-- سيتم ملؤها تلقائياً -->
                     </select>
                 </div>
             </div>
@@ -147,7 +143,7 @@
     <script>
         const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbz8E5Rz4fEioIbGDR5rKqDrnKe7CyZABhIQLo1kWSrUq9gvt00e0n_2jGvKKVsxQi1P/exec';
         let allItems = [];
-        let selectedIds = new Set(); // لحفظ القطع المختارة حتى لو غيرت الفلتر
+        let selectedIds = new Set(); 
 
         function switchTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -159,14 +155,26 @@
         async function loadData() {
             const listDiv = document.getElementById('items-selection');
             listDiv.innerHTML = "⏳ جاري التحميل...";
-            selectedIds.clear(); // تصفير الاختيارات عند التحديث
+            selectedIds.clear(); 
             
             try {
                 const res = await fetch(WEB_APP_URL + '?t=' + new Date().getTime());
                 const text = await res.text();
-                allItems = JSON.parse(text);
+                
+                // التحقق مما إذا كانت البيانات عبارة عن مصفوفة (Array) قبل الترتيب
+                let parsedData = JSON.parse(text);
+                if (!Array.isArray(parsedData)) {
+                    throw new Error("البيانات المستلمة غير صحيحة. تأكد من اسم تاب الشيت (Data Entry).");
+                }
+                
+                allItems = parsedData;
 
-                // 1. الترتيب حسب التاريخ (الأحدث أولاً)
+                if (allItems.length === 0) {
+                    listDiv.innerHTML = "لا توجد قطع في الشيت. (أضف قطعة من تاب الاستلام أو تأكد من أسماء الأعمدة).";
+                    document.getElementById('filterItemName').innerHTML = '<option value="ALL">كل البنود</option>';
+                    return;
+                }
+
                 allItems.sort((a, b) => {
                     let dateA = a['Date'] ? new Date(a['Date']).getTime() : 0;
                     let dateB = b['Date'] ? new Date(b['Date']).getTime() : 0;
@@ -176,7 +184,6 @@
                     return dateB - dateA;
                 });
 
-                // 2. تجهيز قائمة الفلترة بالبنود
                 const filterSelect = document.getElementById('filterItemName');
                 const uniqueNames = [...new Set(allItems.map(item => item['Item Name']).filter(Boolean))];
                 filterSelect.innerHTML = '<option value="ALL">كل البنود</option>' + 
@@ -232,7 +239,6 @@
                 return;
             }
 
-            // جلب القطع المختارة بالترتيب من القائمة الأساسية
             const selectedItems = allItems.filter(item => selectedIds.has(String(item['Item ID'])));
 
             selectedItems.forEach((item) => {
@@ -270,7 +276,6 @@
             });
         }
 
-        // --- قسم الاستلام ---
         let html5QrCode = null;
         function toggleReceiveType() {
             const type = document.querySelector('input[name="receiveType"]:checked').value;
@@ -286,8 +291,6 @@
                 { facingMode: "environment" },
                 { fps: 10, qrbox: { width: 250, height: 250 } },
                 (decodedText) => {
-                    // الـ QR بيحتوي على ID:SN-1234|W:5|K:21
-                    // عشان نستخرج الكود بس:
                     let scannedId = decodedText;
                     if (decodedText.includes('ID:')) {
                         scannedId = decodedText.split('|')[0].replace('ID:', '');
@@ -296,7 +299,7 @@
                     html5QrCode.stop();
                     alert("تم قراءة الكود: " + scannedId);
                 },
-                (errorMessage) => { /* تجاهل */ }
+                (errorMessage) => { }
             ).catch(err => alert("خطأ في الكاميرا: " + err));
         }
 
@@ -339,7 +342,7 @@
                     document.getElementById('weight').value = '';
                     document.getElementById('makingCost').value = '';
                     document.getElementById('scanInput').value = '';
-                    loadData(); // تحديث قائمة الطباعة فوراً
+                    loadData(); 
                 } else {
                     statusDiv.innerText = "❌ " + (result.message || "حدث خطأ.");
                     statusDiv.style.color = "red";
