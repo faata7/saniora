@@ -3,306 +3,354 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>السنورة - طباعة الليبلات</title>
-    
-    <!-- استدعاء ملف الـ QR (تأكد إن الملف ده موجود في نفس الفولدر) -->
+    <title>السنورة - الإدارة والطباعة</title>
     <script src="qrcode.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
 
     <style>
-        @page { 
-            size: A4; 
-            margin: 10mm; 
+        :root {
+            --gold: #d4af37;
+            --dark: #1a202c;
+            --bg: #f4f6f8;
         }
-        body { 
-            margin: 0; 
-            padding: 0; 
-            font-family: 'Segoe UI', Tahoma, sans-serif; 
-            background-color: #f4f6f8; 
-        }
+        body { margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; background-color: var(--bg); }
         
-        /* شريط التحكم */
-        .controls {
-            background: #fff; 
-            padding: 15px; 
-            text-align: center; 
-            margin-bottom: 20px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
-            position: sticky; 
-            top: 0; 
-            z-index: 100;
-            border-bottom: 2px solid #d4af37; /* لون ذهبي */
-        }
-        button {
-            padding: 10px 20px; 
-            font-size: 15px; 
-            cursor: pointer; 
-            background: #1a202c; 
-            color: #fff;
-            border: none; 
-            border-radius: 8px; 
-            margin: 5px; 
-            font-weight: bold;
-            transition: 0.3s;
-        }
-        button:hover { 
-            background: #2d3748; 
-        }
-        .btn-pdf { 
-            background: #d4af37; 
-            color: #000;
-        } 
-        .btn-pdf:hover { 
-            background: #b5952f; 
-        }
+        .tabs { display: flex; background: #fff; border-bottom: 2px solid var(--gold); position: sticky; top: 0; z-index: 100; }
+        .tab-btn { flex: 1; padding: 15px; text-align: center; font-weight: bold; font-size: 16px; cursor: pointer; background: none; border: none; }
+        .tab-btn.active { background: var(--gold); color: #000; }
         
-        /* حاوية الورقة (A4) */
-        .page-container {
-            background-color: #fff; 
-            width: 190mm; 
-            margin: 0 auto; 
-            display: flex;
-            flex-wrap: wrap; 
-            align-content: flex-start; 
-            gap: 5mm; 
-            padding: 5mm; 
-            box-sizing: border-box;
-            min-height: 277mm;
-            box-shadow: 0 0 15px rgba(0,0,0,0.1);
-        }
+        .tab-content { display: none; padding: 15px; }
+        .tab-content.active { display: block; }
 
-        /* التصميم الأساسي للليبل (70x22 مم) */
-        .label-wrapper {
-            width: 70mm; 
-            height: 22mm; 
-            display: flex; 
-            flex-direction: row;
-            box-sizing: border-box; 
-            border: 0.1mm dashed #ccc; /* خط خفيف للقص */
-            background-color: #fff;
-        }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; font-family: inherit; }
+        .btn { padding: 12px; font-size: 16px; cursor: pointer; border: none; border-radius: 5px; font-weight: bold; width: 100%; margin-top: 10px; }
+        .btn-primary { background: var(--dark); color: #fff; }
+        .btn-gold { background: var(--gold); color: #000; }
 
-        /* جسم الليبل (40x22 مم) */
-        .label-body {
-            width: 40mm; 
-            height: 22mm; 
-            padding: 1mm; 
-            box-sizing: border-box;
-            display: flex; 
-            flex-direction: row; 
-            justify-content: space-between;
-            align-items: center; 
-            border-left: 0.2mm dashed #999; /* خط الثنية */
-        }
-
-        /* الجزء الأيمن: اللوجو */
-        .logo-section {
-            width: 19mm; 
-            height: 100%; 
-            display: flex; 
-            flex-direction: column;
-            justify-content: center; 
-            align-items: center; 
-            text-align: center;
-        }
-        .brand-name { 
-            font-size: 12pt; 
-            font-weight: bold; 
-            line-height: 1; 
-            margin-bottom: 1mm; 
-            color: #000;
-        }
-        .brand-sub { 
-            font-size: 4.5pt; 
-            line-height: 1.2; 
-            color: #000;
-        }
-        .brand-line { 
-            width: 10mm; 
-            height: 0.3mm; 
-            background-color: #000; 
-            margin: 0.5mm 0; 
-        }
+        /* شريط الفلترة */
+        .filter-bar { background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 15px; }
         
-        /* الجزء الأيسر: الداتا والـ QR */
-        .data-section {
-            width: 19mm; 
-            height: 100%; 
-            display: flex; 
-            flex-direction: column;
-            align-items: flex-end; 
-            justify-content: center;
-        }
-        
-        .qr-box { 
-            width: 11mm; 
-            height: 11mm; 
-            margin-bottom: 1mm; 
-        }
-        .qr-box svg { 
-            width: 100%; 
-            height: 100%; 
-            display: block; 
-        }
-        
-        .item-data { 
-            font-size: 6pt; 
-            font-weight: bold; 
-            line-height: 1.2; 
-            text-align: left; 
-            direction: ltr; /* عشان الأرقام */
-            width: 100%; 
-            color: #000;
-        }
+        /* قائمة اختيار القطع */
+        .item-list { background: #fff; border-radius: 8px; overflow: hidden; max-height: 350px; overflow-y: auto; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .item-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; border-bottom: 1px solid #eee; }
+        .item-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--gold); }
+        .item-date { font-size: 11px; color: #888; margin-right: auto; margin-left: 10px; }
 
-        /* لسان الالتفاف (30x4 مم) */
-        .label-tail { 
-            width: 30mm; 
-            height: 22mm; 
-            display: flex; 
-            align-items: center; 
-        }
-        .tail-inner { 
-            width: 30mm; 
-            height: 4mm; 
-            border-top: 0.2mm dashed #999; 
-            border-bottom: 0.2mm dashed #999; 
-        }
+        /* تصميم الليبلات */
+        .page-container { background-color: #fff; width: 190mm; margin: 0 auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 5mm; padding: 5mm; box-sizing: border-box; box-shadow: 0 0 15px rgba(0,0,0,0.1); }
+        .label-wrapper { width: 70mm; height: 22mm; display: flex; flex-direction: row; box-sizing: border-box; border: 0.1mm dashed #ccc; background-color: #fff; }
+        .label-body { width: 40mm; height: 22mm; padding: 1mm; box-sizing: border-box; display: flex; flex-direction: row; justify-content: space-between; align-items: center; border-left: 0.2mm dashed #999; }
+        .logo-section { width: 19mm; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+        .brand-name { font-size: 12pt; font-weight: bold; line-height: 1; margin-bottom: 1mm; color: #000; }
+        .brand-sub { font-size: 4.5pt; line-height: 1.2; color: #000; }
+        .brand-line { width: 10mm; height: 0.3mm; background-color: #000; margin: 0.5mm 0; }
+        .data-section { width: 19mm; height: 100%; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; }
+        .qr-box { width: 11mm; height: 11mm; margin-bottom: 1mm; }
+        .qr-box svg { width: 100%; height: 100%; display: block; }
+        .item-data { font-size: 6pt; font-weight: bold; line-height: 1.2; text-align: left; direction: ltr; width: 100%; color: #000; }
+        .label-tail { width: 30mm; height: 22mm; display: flex; align-items: center; }
+        .tail-inner { width: 30mm; height: 4mm; border-top: 0.2mm dashed #999; border-bottom: 0.2mm dashed #999; }
 
-        /* إعدادات الطباعة */
         @media print {
-            .controls { display: none; } /* إخفاء الأزرار */
+            .tabs, .no-print { display: none !important; }
             body { background-color: #fff; }
-            .page-container { 
-                box-shadow: none; 
-                padding: 0; 
-                margin: 0; 
-                width: 100%; 
-                gap: 3mm; 
-                min-height: auto;
-            }
-            .label-wrapper {
-                border: none; /* إخفاء خطوط القص عند الطباعة الفعلية لو حبيت، أو سيبها لو عايز تقص عليها */
-                outline: 0.1mm dashed #ddd; /* خط بديل */
-            }
+            .tab-content { padding: 0; }
+            .page-container { box-shadow: none; padding: 0; margin: 0; width: 100%; gap: 3mm; }
         }
     </style>
 </head>
 <body>
 
-    <!-- شريط التحكم -->
-    <div class="controls">
-        <button onclick="loadData()">🔄 تحديث البيانات</button>
-        <button class="btn-pdf" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
-        <div id="status" style="margin-top: 10px; font-weight: bold; font-size: 14px; color: #333;">جاري التحميل...</div>
+    <div class="tabs no-print">
+        <button class="tab-btn active" onclick="switchTab('print-tab')">🖨️ طباعة الليبلات</button>
+        <button class="tab-btn" onclick="switchTab('receive-tab')">📥 استلام قطعة</button>
     </div>
 
-    <!-- مكان وضع الليبلات -->
-    <div class="page-container" id="labels-container"></div>
+    <!-- ================= تاب الطباعة ================= -->
+    <div id="print-tab" class="tab-content active">
+        <div class="no-print">
+            <button onclick="loadData()" class="btn btn-primary" style="margin-bottom: 15px;">🔄 تحديث البيانات من الشيت</button>
+            
+            <div class="filter-bar">
+                <div class="form-group" style="margin: 0;">
+                    <label>🔍 تصفية حسب البند (النوع):</label>
+                    <select id="filterItemName" onchange="renderItemList()">
+                        <option value="ALL">كل البنود</option>
+                        <!-- سيتم ملؤها تلقائياً -->
+                    </select>
+                </div>
+            </div>
+
+            <h4 style="margin-bottom: 10px;">2. اختر القطع المطلوب طباعتها:</h4>
+            <div id="items-selection" class="item-list">جاري تحميل البيانات...</div>
+            
+            <button onclick="generateLabels()" class="btn btn-gold">👁️ معاينة وتوليد الليبلات</button>
+            <button onclick="window.print()" class="btn btn-primary" style="background: #d32f2f;">📥 طباعة / حفظ PDF</button>
+        </div>
+        <hr class="no-print">
+        <div class="page-container" id="labels-container"></div>
+    </div>
+
+    <!-- ================= تاب الاستلام ================= -->
+    <div id="receive-tab" class="tab-content">
+        <h3>استلام قطعة جديدة أو موجودة:</h3>
+        
+        <div style="margin-bottom: 20px; background: #fff; padding: 15px; border-radius: 8px;">
+            <label style="display:block; margin-bottom:10px;"><input type="radio" name="receiveType" value="new" checked onchange="toggleReceiveType()"> قطعة جديدة (مالهاش QR)</label>
+            <label style="display:block;"><input type="radio" name="receiveType" value="scan" onchange="toggleReceiveType()"> قطعة موجودة (ليها QR)</label>
+        </div>
+
+        <div class="form-group" id="scan-section" style="display:none; background: #fff; padding: 15px; border-radius: 8px;">
+            <label>امسح الباركود / اكتب الكود:</label>
+            <div style="display: flex; gap: 10px; margin-top: 5px;">
+                <input type="text" id="scanInput" placeholder="SN-123456">
+                <button onclick="startScanner()" class="btn btn-gold" style="width: 100px; margin: 0;">📷 سكان</button>
+            </div>
+            <div id="reader" style="width: 100%; margin-top: 10px;"></div>
+        </div>
+
+        <div style="background: #fff; padding: 15px; border-radius: 8px;">
+            <div class="form-group">
+                <label>اسم القطعة / البند:</label>
+                <input type="text" id="itemName" placeholder="مثال: خاتم سوليتير">
+            </div>
+            <div class="form-group">
+                <label>الشركة:</label>
+                <input type="text" id="companyName" placeholder="مثال: PTX">
+            </div>
+            <div class="form-group">
+                <label>الوزن (جرام):</label>
+                <input type="number" id="weight" placeholder="0.0" step="0.01">
+            </div>
+            <div class="form-group">
+                <label>العيار:</label>
+                <input type="number" id="karat" placeholder="21" value="21">
+            </div>
+            <div class="form-group">
+                <label>المصنعية (للجرام):</label>
+                <input type="number" id="makingCost" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label>هل موجودة في المخزن؟</label>
+                <select id="inInventory">
+                    <option value="TRUE">نعم (موجودة)</option>
+                    <option value="FALSE">لا (مباعة)</option>
+                </select>
+            </div>
+            <button onclick="submitReceive()" class="btn btn-gold" id="submitBtn">💾 حفظ البيانات</button>
+            <div id="receiveStatus" style="margin-top: 15px; font-weight: bold; text-align: center;"></div>
+        </div>
+    </div>
 
     <script>
-        // ⚠️ ضع رابط الـ exec الخاص بك هنا
         const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbz8E5Rz4fEioIbGDR5rKqDrnKe7CyZABhIQLo1kWSrUq9gvt00e0n_2jGvKKVsxQi1P/exec';
-        
-        const container = document.getElementById('labels-container');
-        const statusText = document.getElementById('status');
+        let allItems = [];
+        let selectedIds = new Set(); // لحفظ القطع المختارة حتى لو غيرت الفلتر
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
 
         async function loadData() {
-            statusText.innerText = "⏳ جاري سحب البيانات من الشيت...";
-            statusText.style.color = "#d4af37";
-            container.innerHTML = '';
-
+            const listDiv = document.getElementById('items-selection');
+            listDiv.innerHTML = "⏳ جاري التحميل...";
+            selectedIds.clear(); // تصفير الاختيارات عند التحديث
+            
             try {
-                // 1. إرسال الطلب لجوجل سكريبت مع منع الكاش
-                const response = await fetch(WEB_APP_URL + '?t=' + new Date().getTime(), {
-                    method: 'GET',
-                    redirect: 'follow' 
+                const res = await fetch(WEB_APP_URL + '?t=' + new Date().getTime());
+                const text = await res.text();
+                allItems = JSON.parse(text);
+
+                // 1. الترتيب حسب التاريخ (الأحدث أولاً)
+                allItems.sort((a, b) => {
+                    let dateA = a['Date'] ? new Date(a['Date']).getTime() : 0;
+                    let dateB = b['Date'] ? new Date(b['Date']).getTime() : 0;
+                    if (dateA === dateB || isNaN(dateA) || isNaN(dateB)) {
+                        return String(b['Item ID']).localeCompare(String(a['Item ID']), undefined, {numeric: true});
+                    }
+                    return dateB - dateA;
                 });
 
-                // 2. التأكد من أن السيرفر استجاب بنجاح
-                if (!response.ok) {
-                    throw new Error(`خطأ في السيرفر: ${response.status}`);
-                }
+                // 2. تجهيز قائمة الفلترة بالبنود
+                const filterSelect = document.getElementById('filterItemName');
+                const uniqueNames = [...new Set(allItems.map(item => item['Item Name']).filter(Boolean))];
+                filterSelect.innerHTML = '<option value="ALL">كل البنود</option>' + 
+                    uniqueNames.map(name => `<option value="${name}">${name}</option>`).join('');
 
-                // 3. قراءة الرد كنص أولاً للتأكد من أنه JSON وليس صفحة HTML
-                const textData = await response.text();
-                
-                let data;
-                try {
-                    data = JSON.parse(textData);
-                } catch (e) {
-                    // لو جوجل رجع صفحة تسجيل دخول أو خطأ HTML
-                    throw new Error("جوجل رجع صفحة خطأ بدلاً من البيانات. تأكد من أن النشر (Deploy) مضبوط على Anyone.");
-                }
+                renderItemList();
 
-                // 4. التأكد من أن البيانات عبارة عن مصفوفة
-                if (!Array.isArray(data)) {
-                    statusText.innerText = "❌ خطأ في قراءة البيانات، تأكد من أسماء الأعمدة في الشيت.";
-                    statusText.style.color = "red";
-                    return;
-                }
-
-                // 5. فلترة القطع المحددة فقط (اللي فيها علامة صح)
-                const selectedItems = data.filter(item => {
-                    return item['Select'] === true || item['Select'] === 'TRUE' || item['Select'] === 1;
-                });
-
-                if (selectedItems.length === 0) {
-                    statusText.innerText = "⚠️ لا توجد قطع محددة. ضع علامة (TRUE) في عمود Select في الشيت.";
-                    statusText.style.color = "orange";
-                    return;
-                }
-
-                statusText.innerText = `✅ تم العثور على ${selectedItems.length} قطعة جاهزة للطباعة.`;
-                statusText.style.color = "green";
-
-                // 6. رسم الليبلات
-                selectedItems.forEach((item, index) => {
-                    const itemID = item['Item ID'] || 'N/A';
-                    const weight = item['Weight'] || '0';
-                    const karat = item['Karat'] || '0';
-                    const secretCode = item['Secret Code'] || 'XXX';
-
-                    // محتوى الـ QR (بدون المصنعية)
-                    const qrData = `ID:${itemID}|W:${weight}|K:${karat}`;
-                    
-                    // توليد الـ QR كـ SVG
-                    const qrSvg = QRCode.toSvg(qrData, "H", { width: '100%', height: '100%' });
-
-                    const label = document.createElement('div');
-                    label.className = 'label-wrapper';
-                    label.innerHTML = `
-                        <div class="label-body">
-                            <div class="logo-section">
-                                <div class="brand-name">السنورة</div>
-                                <div class="brand-line"></div>
-                                <div class="brand-sub">للمصوغات<br>والمجوهرات</div>
-                            </div>
-                            <div class="data-section">
-                                <div class="qr-box">${qrSvg}</div>
-                                <div class="item-data">
-                                    W: ${weight}g<br>
-                                    K: ${karat}<br>
-                                    ${secretCode}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="label-tail">
-                            <div class="tail-inner"></div>
-                        </div>
-                    `;
-                    container.appendChild(label);
-                });
-
-            } catch (error) {
-                console.error(error);
-                // هنا هيظهرلك السبب الحقيقي للمشكلة
-                statusText.innerText = "❌ تفاصيل الخطأ: " + error.message;
-                statusText.style.color = "red";
+            } catch (e) {
+                listDiv.innerHTML = "❌ خطأ في جلب البيانات: " + e.message;
             }
         }
 
-        // تشغيل الدالة أول ما الصفحة تفتح
-        window.onload = loadData;
+        function renderItemList() {
+            const listDiv = document.getElementById('items-selection');
+            const filterVal = document.getElementById('filterItemName').value;
+
+            const filtered = filterVal === 'ALL' ? allItems : allItems.filter(item => item['Item Name'] === filterVal);
+
+            if (filtered.length === 0) {
+                listDiv.innerHTML = "لا توجد قطع مطابقة لهذا البند.";
+                return;
+            }
+
+            listDiv.innerHTML = filtered.map((item) => {
+                const isChecked = selectedIds.has(String(item['Item ID'])) ? 'checked' : '';
+                return `
+                <div class="item-row">
+                    <label style="display:flex; align-items:center; gap:10px; width:100%; cursor:pointer;">
+                        <input type="checkbox" class="item-checkbox" data-id="${item['Item ID']}" ${isChecked} onchange="toggleSelection(this)">
+                        <div style="display:flex; flex-direction:column;">
+                            <strong>${item['Item ID']}</strong>
+                            <span style="font-size:12px;">${item['Item Name'] || 'بدون اسم'} (${item['Weight']}g)</span>
+                        </div>
+                        <span class="item-date">${item['Date'] || ''}</span>
+                    </label>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function toggleSelection(cb) {
+            const id = cb.getAttribute('data-id');
+            if (cb.checked) selectedIds.add(id);
+            else selectedIds.delete(id);
+        }
+
+        function generateLabels() {
+            const container = document.getElementById('labels-container');
+            container.innerHTML = '';
+            
+            if (selectedIds.size === 0) {
+                alert("الرجاء تحديد قطعة واحدة على الأقل.");
+                return;
+            }
+
+            // جلب القطع المختارة بالترتيب من القائمة الأساسية
+            const selectedItems = allItems.filter(item => selectedIds.has(String(item['Item ID'])));
+
+            selectedItems.forEach((item) => {
+                const itemID = item['Item ID'];
+                const weight = item['Weight'];
+                const karat = item['Karat'];
+                const secretCode = item['Secret Code'] || 'XXX';
+
+                const qrData = `ID:${itemID}|W:${weight}|K:${karat}`;
+                const qrSvg = QRCode.toSvg(qrData, "H", { width: '100%', height: '100%' });
+
+                const label = document.createElement('div');
+                label.className = 'label-wrapper';
+                label.innerHTML = `
+                    <div class="label-body">
+                        <div class="logo-section">
+                            <div class="brand-name">السنورة</div>
+                            <div class="brand-line"></div>
+                            <div class="brand-sub">للمصوغات<br>والمجوهرات</div>
+                        </div>
+                        <div class="data-section">
+                            <div class="qr-box">${qrSvg}</div>
+                            <div class="item-data">
+                                W: ${weight}g<br>
+                                K: ${karat}<br>
+                                ${secretCode}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="label-tail">
+                        <div class="tail-inner"></div>
+                    </div>
+                `;
+                container.appendChild(label);
+            });
+        }
+
+        // --- قسم الاستلام ---
+        let html5QrCode = null;
+        function toggleReceiveType() {
+            const type = document.querySelector('input[name="receiveType"]:checked').value;
+            document.getElementById('scan-section').style.display = type === 'scan' ? 'block' : 'none';
+            if (type !== 'scan' && html5QrCode) {
+                html5QrCode.stop().catch(e => console.log(e));
+            }
+        }
+
+        function startScanner() {
+            if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+            html5QrCode.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 250, height: 250 } },
+                (decodedText) => {
+                    // الـ QR بيحتوي على ID:SN-1234|W:5|K:21
+                    // عشان نستخرج الكود بس:
+                    let scannedId = decodedText;
+                    if (decodedText.includes('ID:')) {
+                        scannedId = decodedText.split('|')[0].replace('ID:', '');
+                    }
+                    document.getElementById('scanInput').value = scannedId;
+                    html5QrCode.stop();
+                    alert("تم قراءة الكود: " + scannedId);
+                },
+                (errorMessage) => { /* تجاهل */ }
+            ).catch(err => alert("خطأ في الكاميرا: " + err));
+        }
+
+        async function submitReceive() {
+            const statusDiv = document.getElementById('receiveStatus');
+            const type = document.querySelector('input[name="receiveType"]:checked').value;
+            statusDiv.innerText = "⏳ جاري الحفظ...";
+            
+            const itemData = {
+                'Item Name': document.getElementById('itemName').value,
+                'Company': document.getElementById('companyName').value,
+                'Weight': parseFloat(document.getElementById('weight').value) || 0,
+                'Karat': parseInt(document.getElementById('karat').value) || 21,
+                'Making Cost': parseFloat(document.getElementById('makingCost').value) || 0,
+                'In Inventory': document.getElementById('inInventory').value
+            };
+
+            const payload = { action: type === 'new' ? 'add_new' : 'link_existing', itemData: itemData };
+
+            if (type === 'scan') {
+                payload.itemData['Item ID'] = document.getElementById('scanInput').value;
+                if (!payload.itemData['Item ID']) {
+                    statusDiv.innerText = "❌ يرجى كتابة أو مسح كود القطعة.";
+                    return;
+                }
+            }
+
+            try {
+                const response = await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(payload),
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' } 
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    statusDiv.innerText = "✅ " + (result.message || "تم الحفظ بنجاح! كود القطعة: " + result.id);
+                    statusDiv.style.color = "green";
+                    document.getElementById('itemName').value = '';
+                    document.getElementById('weight').value = '';
+                    document.getElementById('makingCost').value = '';
+                    document.getElementById('scanInput').value = '';
+                    loadData(); // تحديث قائمة الطباعة فوراً
+                } else {
+                    statusDiv.innerText = "❌ " + (result.message || "حدث خطأ.");
+                    statusDiv.style.color = "red";
+                }
+            } catch (e) {
+                statusDiv.innerText = "❌ فشل الاتصال بالسيرفر: " + e.message;
+                statusDiv.style.color = "red";
+            }
+        }
+
+        window.onload = () => { loadData(); };
     </script>
 </body>
 </html>
