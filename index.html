@@ -151,12 +151,13 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
 .label-wrapper { width: 70mm; height: 22mm; display: flex; flex-direction: row; box-sizing: border-box; border: 0.1mm dashed #ccc; background-color: #fff; }
 .label-body { width: 40mm; height: 22mm; padding: 1mm; box-sizing: border-box; display: flex; flex-direction: row; justify-content: space-between; align-items: center; border-left: 0.2mm dashed #999; }
 
-/* تصميم اللوجو النصي الجديد */
+/* تصميم اللوجو الجديد (صورة + نص) */
 .logo-section { width: 19mm; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
-.brand-name { font-size: 11pt; font-weight: 800; line-height: 1; margin-bottom: 0.5mm; color: #000; }
-.brand-en { font-size: 6pt; font-weight: bold; letter-spacing: 0.5px; margin-bottom: 0.5mm; color: #000; }
-.brand-sub { font-size: 4pt; line-height: 1.1; color: #000; }
+.logo-img { width: 14mm; height: auto; max-height: 7mm; object-fit: contain; margin-bottom: 0.5mm; }
+.brand-name { font-size: 10pt; font-weight: 800; line-height: 1; margin-bottom: 0.5mm; color: #000; }
 .brand-line { width: 10mm; height: 0.3mm; background-color: #000; margin: 0.5mm 0; }
+.brand-en { font-size: 5.5pt; font-weight: bold; letter-spacing: 0.5px; margin-bottom: 0.5mm; color: #000; }
+.brand-sub { font-size: 4pt; line-height: 1.1; color: #000; }
 
 .data-section { width: 19mm; height: 100%; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; }
 .qr-box { width: 11mm; height: 11mm; margin-bottom: 1mm; display: flex; justify-content: center; align-items: center; }
@@ -993,6 +994,7 @@ document.getElementById('p_generate').onclick = () => {
         label.innerHTML = `
             <div class="label-body">
                 <div class="logo-section">
+                    <img src="logo.png" class="logo-img" alt="Logo" onerror="this.style.display='none'">
                     <div class="brand-name">السنيورة</div>
                     <div class="brand-line"></div>
                     <div class="brand-en">SENIORA</div>
