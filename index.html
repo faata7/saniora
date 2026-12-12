@@ -156,7 +156,7 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
 .brand-line { width: 10mm; height: 0.3mm; background-color: #000; margin: 0.5mm 0; }
 .data-section { width: 19mm; height: 100%; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; }
 .qr-box { width: 11mm; height: 11mm; margin-bottom: 1mm; display: flex; justify-content: center; align-items: center; }
-.qr-box canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.qr-box img { width: 100%; height: 100%; display: block; object-fit: contain; }
 .item-data { font-size: 6pt; font-weight: bold; line-height: 1.2; text-align: left; direction: ltr; width: 100%; color: #000; }
 .label-tail { width: 30mm; height: 22mm; display: flex; align-items: center; }
 .tail-inner { width: 30mm; height: 4mm; border-top: 0.2mm dashed #999; border-bottom: 0.2mm dashed #999; }
@@ -961,28 +961,29 @@ document.getElementById('p_generate').onclick = () => {
     selectedItems.forEach((item) => {
         const qrData = `ID:${item.serial}|W:${item.weight}|K:${item.karat}`;
         
-        // إنشاء كانفس لرسم الـ QR
-        const canvas = document.createElement('canvas');
+        // 1. إنشاء الـ QR وتحويله لصورة Base64
         const qr = QRCode.create(qrData, "H");
         const size = qr.size;
-        canvas.width = size;
-        canvas.height = size;
+        const scale = 10; // دقة عالية
+        const canvas = document.createElement('canvas');
+        canvas.width = size * scale;
+        canvas.height = size * scale;
         const ctx = canvas.getContext('2d');
         
-        // رسم الخلفية البيضاء
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, size, size);
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
         
-        // رسم المربعات السوداء
         ctx.fillStyle = '#000000';
         for (let y = 0; y < size; y++) {
             for (let x = 0; x < size; x++) {
                 if (qr.get(x, y)) {
-                    ctx.fillRect(x, y, 1, 1);
+                    ctx.fillRect(x * scale, y * scale, scale, scale);
                 }
             }
         }
+        const imgDataUrl = canvas.toDataURL('image/png');
 
+        // 2. بناء الليبل
         const label = document.createElement('div');
         label.className = 'label-wrapper';
         label.innerHTML = `
@@ -993,8 +994,9 @@ document.getElementById('p_generate').onclick = () => {
                     <div class="brand-sub">للمصوغات<br>والمجوهرات</div>
                 </div>
                 <div class="data-section">
-                    <div class="qr-box" id="qr-box-${item.serial}"></div>
+                    <div class="qr-box"><img src="${imgDataUrl}" alt="QR"></div>
                     <div class="item-data">
+                        <b>${item.serial}</b><br>
                         W: ${item.weight}g<br>
                         K: ${item.karat}<br>
                         ${item.secretCode || 'S-XXX'}
@@ -1006,9 +1008,6 @@ document.getElementById('p_generate').onclick = () => {
             </div>
         `;
         container.appendChild(label);
-        
-        // إضافة الكانفس جوه الليبل
-        document.getElementById(`qr-box-${item.serial}`).appendChild(canvas);
     });
 };
 
