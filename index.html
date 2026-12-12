@@ -151,13 +151,9 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
 .label-wrapper { width: 70mm; height: 22mm; display: flex; flex-direction: row; box-sizing: border-box; border: 0.1mm dashed #ccc; background-color: #fff; }
 .label-body { width: 40mm; height: 22mm; padding: 1mm; box-sizing: border-box; display: flex; flex-direction: row; justify-content: space-between; align-items: center; border-left: 0.2mm dashed #999; }
 
-/* تصميم اللوجو والنص - تم تصغيره ليتناسب مع الليبل */
-.logo-section { width: 19mm; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
-.logo-img { width: 9mm; height: auto; max-height: 5.5mm; object-fit: contain; margin-bottom: 0.2mm; }
-.brand-name { font-size: 8.5pt; font-weight: 800; line-height: 1; margin-bottom: 0.2mm; color: #000; }
-.brand-en { font-size: 5pt; font-weight: bold; letter-spacing: 0.5px; margin-bottom: 0.2mm; color: #000; }
-.brand-sub { font-size: 3.5pt; line-height: 1; color: #000; }
-.brand-line { width: 8mm; height: 0.3mm; background-color: #000; margin: 0.2mm 0; }
+/* تصميم اللوجو (صورة فقط) */
+.logo-section { width: 19mm; height: 100%; display: flex; justify-content: center; align-items: center; text-align: center; }
+.logo-img { width: 17mm; height: auto; max-height: 20mm; object-fit: contain; }
 
 .data-section { width: 19mm; height: 100%; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; }
 .qr-box { width: 11mm; height: 11mm; margin-bottom: 1mm; display: flex; justify-content: center; align-items: center; }
@@ -966,7 +962,7 @@ document.getElementById('p_generate').onclick = () => {
     selectedItems.forEach((item) => {
         const qrData = `ID:${item.serial}|W:${item.weight}|K:${item.karat}`;
         
-        // 1. إنشاء الـ QR وتحويله لصورة Base64 لضمان عدم ظهور مربع أسود
+        // 1. إنشاء الـ QR وتحويله لصورة Base64
         const qr = QRCode.create(qrData, "H");
         const size = qr.size;
         const scale = 10; // دقة عالية
@@ -988,17 +984,13 @@ document.getElementById('p_generate').onclick = () => {
         }
         const imgDataUrl = canvas.toDataURL('image/png');
 
-        // 2. بناء الليبل
+        // 2. بناء الليبل (صورة اللوجو فقط)
         const label = document.createElement('div');
         label.className = 'label-wrapper';
         label.innerHTML = `
             <div class="label-body">
                 <div class="logo-section">
                     <img src="logo.png" class="logo-img" alt="Logo" onerror="this.style.display='none'">
-                    <div class="brand-name">السنيورة</div>
-                    <div class="brand-line"></div>
-                    <div class="brand-en">SENIORA</div>
-                    <div class="brand-sub">Jewelry luxury</div>
                 </div>
                 <div class="data-section">
                     <div class="qr-box"><img src="${imgDataUrl}" alt="QR"></div>
