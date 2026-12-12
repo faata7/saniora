@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<title>السنيوره</title>
+<title>السنيورة - إدارة المشغولات</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -150,14 +150,18 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
 }
 .label-wrapper { width: 70mm; height: 22mm; display: flex; flex-direction: row; box-sizing: border-box; border: 0.1mm dashed #ccc; background-color: #fff; }
 .label-body { width: 40mm; height: 22mm; padding: 1mm; box-sizing: border-box; display: flex; flex-direction: row; justify-content: space-between; align-items: center; border-left: 0.2mm dashed #999; }
+
+/* تصميم اللوجو النصي الجديد */
 .logo-section { width: 19mm; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
-.brand-name { font-size: 12pt; font-weight: bold; line-height: 1; margin-bottom: 1mm; color: #000; }
-.brand-sub { font-size: 4.5pt; line-height: 1.2; color: #000; }
+.brand-name { font-size: 11pt; font-weight: 800; line-height: 1; margin-bottom: 0.5mm; color: #000; }
+.brand-en { font-size: 6pt; font-weight: bold; letter-spacing: 0.5px; margin-bottom: 0.5mm; color: #000; }
+.brand-sub { font-size: 4pt; line-height: 1.1; color: #000; }
 .brand-line { width: 10mm; height: 0.3mm; background-color: #000; margin: 0.5mm 0; }
+
 .data-section { width: 19mm; height: 100%; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; }
 .qr-box { width: 11mm; height: 11mm; margin-bottom: 1mm; display: flex; justify-content: center; align-items: center; }
 .qr-box img { width: 100%; height: 100%; display: block; object-fit: contain; }
-.item-data { font-size: 6pt; font-weight: bold; line-height: 1.1; text-align: left; direction: ltr; width: 100%; color: #000; }
+.item-data { font-size: 6pt; font-weight: bold; line-height: 1.2; text-align: left; direction: ltr; width: 100%; color: #000; }
 .label-tail { width: 30mm; height: 22mm; display: flex; align-items: center; }
 .tail-inner { width: 30mm; height: 4mm; border-top: 0.2mm dashed #999; border-bottom: 0.2mm dashed #999; }
 .p-item-row{display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--line);}
@@ -205,7 +209,7 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
 <header class="appbar no-print">
   <div class="brand">
     <div class="logo"><svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 18M15 3l-3 18"/></svg></div>
-    <div><b>السنيوره</b><small id="subtitle">إدارة المشغولات</small></div>
+    <div><b>السنيورة</b><small id="subtitle">إدارة المشغولات</small></div>
   </div>
   <div class="chip gold" id="goldChip" hidden>عيار 21 <b id="goldVal">—</b></div>
   <button class="icon-btn" id="gear" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -223,7 +227,7 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
   </div>
   <div class="card" id="installCard" hidden>
     <h3>تثبيت التطبيق</h3>
-    <p class="muted" style="margin:0 0 10px">ثبّت السنيوره على شاشة الموبايل ليعمل كتطبيق كامل.</p>
+    <p class="muted" style="margin:0 0 10px">ثبّت السنيورة على شاشة الموبايل ليعمل كتطبيق كامل.</p>
     <button class="btn gold" id="installBtn">تثبيت</button>
   </div>
 </section>
@@ -926,13 +930,12 @@ function renderPrintList() {
     listDiv.innerHTML = filtered.map((item) => {
         const id = item.serial;
         const isChecked = selectedPrintIds.has(String(id)) ? 'checked' : '';
-        // تم إضافة السيريال في القائمة تحت اسم الصنف والوزن
         return `
         <div class="p-item-row" style="align-items: flex-start;">
             <label style="align-items: flex-start; gap: 8px;">
                 <input type="checkbox" data-id="${id}" ${isChecked} onchange="togglePrintSelection(this)" style="margin-top: 2px;">
                 <div style="display:flex; flex-direction:column; flex: 1; min-width: 0;">
-                    <strong style="word-break: break-all; color:var(--navy);">${id}</strong>
+                    <strong style="word-break: break-all;">${id}</strong>
                     <span style="font-size:12px; color:var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.item} (${item.weight}g)</span>
                 </div>
             </label>
@@ -962,10 +965,10 @@ document.getElementById('p_generate').onclick = () => {
     selectedItems.forEach((item) => {
         const qrData = `ID:${item.serial}|W:${item.weight}|K:${item.karat}`;
         
-        // تحويل الـ QR لصورة Base64
+        // 1. إنشاء الـ QR وتحويله لصورة Base64 لضمان عدم ظهور مربع أسود
         const qr = QRCode.create(qrData, "H");
         const size = qr.size;
-        const scale = 10; 
+        const scale = 10; // دقة عالية
         const canvas = document.createElement('canvas');
         canvas.width = size * scale;
         canvas.height = size * scale;
@@ -984,14 +987,16 @@ document.getElementById('p_generate').onclick = () => {
         }
         const imgDataUrl = canvas.toDataURL('image/png');
 
+        // 2. بناء الليبل
         const label = document.createElement('div');
         label.className = 'label-wrapper';
         label.innerHTML = `
             <div class="label-body">
                 <div class="logo-section">
-                    <div class="brand-name">السنورة</div>
+                    <div class="brand-name">السنيورة</div>
                     <div class="brand-line"></div>
-                    <div class="brand-sub">للمصوغات<br>والمجوهرات</div>
+                    <div class="brand-en">SENIORA</div>
+                    <div class="brand-sub">Jewelry luxury</div>
                 </div>
                 <div class="data-section">
                     <div class="qr-box"><img src="${imgDataUrl}" alt="QR"></div>
