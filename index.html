@@ -136,7 +136,19 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
 .empty{text-align:center;color:var(--mute);padding:20px 8px}
 
 /* تنسيقات الليبلات للطباعة */
-#labelsContainer { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 5mm; padding: 5mm; box-sizing: border-box; background: #fff; width: 190mm; margin: 0 auto; }
+#labelsContainer { 
+    display: flex; 
+    flex-wrap: wrap; 
+    align-content: flex-start; 
+    gap: 5mm; 
+    padding: 5mm; 
+    box-sizing: border-box; 
+    background: #fff; 
+    width: 190mm; 
+    margin: 0 auto; 
+    max-width: 100%;
+    overflow-x: auto; 
+}
 .label-wrapper { width: 70mm; height: 22mm; display: flex; flex-direction: row; box-sizing: border-box; border: 0.1mm dashed #ccc; background-color: #fff; }
 .label-body { width: 40mm; height: 22mm; padding: 1mm; box-sizing: border-box; display: flex; flex-direction: row; justify-content: space-between; align-items: center; border-left: 0.2mm dashed #999; }
 .logo-section { width: 19mm; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
@@ -155,11 +167,32 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
 .p-item-row label{display:flex; align-items:center; width:100%; cursor:pointer;}
 .p-item-date{font-size:11px; color:var(--mute); margin-right:auto;}
 
+/* التعديل عشان الموبايل */
+@media screen and (max-width: 600px) {
+    #labelsContainer {
+        transform: scale(0.45);
+        transform-origin: top right;
+        margin-bottom: -120mm;
+        margin-right: 0;
+        width: 100%;
+    }
+}
+
 @media print {
   body * { visibility: hidden; }
   .appbar, .tabbar, .no-print { display: none !important; }
   #labelsContainer, #labelsContainer * { visibility: visible; }
-  #labelsContainer { position: absolute; left: 0; top: 0; width: 100%; gap: 3mm; padding: 0; margin: 0; }
+  #labelsContainer { 
+      position: absolute; 
+      left: 0; 
+      top: 0; 
+      width: 100%; 
+      gap: 3mm; 
+      padding: 0; 
+      margin: 0; 
+      transform: none; /* إلغاء التصغير عند الطباعة */
+      overflow: visible;
+  }
   @page { size: A4; margin: 10mm; }
 }
 </style>
@@ -327,7 +360,7 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
   <div id="q_card" hidden></div>
 </section>
 
-<!-- صفحة الجرد والطباعة (تم التعديل) -->
+<!-- صفحة الجرد والطباعة -->
 <section id="check" class="screen" hidden>
   <!-- الجرد الأصلي -->
   <div class="card no-print">
@@ -422,7 +455,7 @@ function enter(id){
   }
   if(id==='check'){
     $('#k_res').hidden=true;
-    loadPrintData(); // تحميل بيانات الطباعة عند فتح الصفحة
+    loadPrintData();
   }
   show(id);
 }
@@ -893,15 +926,15 @@ function renderPrintList() {
         const id = item.serial;
         const isChecked = selectedPrintIds.has(String(id)) ? 'checked' : '';
         return `
-        <div class="p-item-row">
-            <label>
-                <input type="checkbox" data-id="${id}" ${isChecked} onchange="togglePrintSelection(this)">
-                <div style="display:flex; flex-direction:column;">
-                    <strong>${id}</strong>
-                    <span style="font-size:12px; color:var(--mute);">${item.item} (${item.weight}g)</span>
+        <div class="p-item-row" style="align-items: flex-start;">
+            <label style="align-items: flex-start; gap: 8px;">
+                <input type="checkbox" data-id="${id}" ${isChecked} onchange="togglePrintSelection(this)" style="margin-top: 2px;">
+                <div style="display:flex; flex-direction:column; flex: 1; min-width: 0;">
+                    <strong style="word-break: break-all;">${id}</strong>
+                    <span style="font-size:12px; color:var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.item} (${item.weight}g)</span>
                 </div>
-                <span class="p-item-date">${item.date || ''}</span>
             </label>
+            <span class="p-item-date" style="white-space: nowrap; font-size: 10px;">${item.date || ''}</span>
         </div>
         `;
     }).join('');
