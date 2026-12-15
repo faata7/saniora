@@ -134,7 +134,7 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
 #toast.ok{background:var(--ok)}
 .empty{text-align:center;color:var(--mute);padding:20px 8px}
 
-/* تنسيقات الليبلات للطباعة - الأبعاد الجديدة 70×26 مم (متوافقة مع Zebra ZD100AT) */
+/* تنسيقات الليبلات للطباعة */
 #labelsContainer { 
     display: flex; 
     flex-wrap: wrap; 
@@ -964,7 +964,6 @@ document.getElementById('p_generate').onclick = () => {
     selectedItems.forEach((item) => {
         const qrData = `ID:${item.serial}|W:${item.weight}|K:${item.karat}`;
         
-        // 1. إنشاء الـ QR وتحويله لصورة Base64
         const qr = QRCode.create(qrData, "H");
         const size = qr.size;
         const scale = 10;
@@ -986,7 +985,6 @@ document.getElementById('p_generate').onclick = () => {
         }
         const imgDataUrl = canvas.toDataURL('image/png');
 
-        // 2. بناء الليبل
         const label = document.createElement('div');
         label.className = 'label-wrapper';
         label.innerHTML = `
@@ -1019,7 +1017,7 @@ document.getElementById('p_print').onclick = () => {
     window.print();
 };
 
-// === طباعة Zebra (ليبل لكل صفحة) ===
+// === طباعة Zebra (ليبل لكل صفحة - عبر iframe منفصل) ===
 function printZebra() {
     const container = document.getElementById('labelsContainer');
     if (!container.children.length) {
@@ -1027,69 +1025,86 @@ function printZebra() {
         if (!container.children.length) return;
     }
 
-    // نحفظ مكان #labelsContainer الأصلي عشان نرجعه بعد الطباعة
-    const origParent = container.parentNode;
-    const origNext = container.nextSibling;
-    document.body.appendChild(container);
+    const pagesHtml = Array.from(container.children).map(el =>
+        `<div class="page">${el.outerHTML}</div>`
+    ).join('');
 
-    let style = document.getElementById('zebraPrintStyle');
-    if (style) style.remove();
-
-    style = document.createElement('style');
-    style.id = 'zebraPrintStyle';
-    style.textContent = `
-        @media print {
-            @page { size: 70mm 26mm; margin: 0; }
-            html, body { width: 70mm !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
-            body > *:not(#labelsContainer) { display: none !important; }
-            #labelsContainer { 
-                display: block !important; 
-                position: static !important;
-                width: 70mm !important;
-                margin: 0 !important; 
-                padding: 0 !important; 
-                gap: 0 !important;
-                overflow: visible !important;
-                visibility: visible !important;
-            }
-            #labelsContainer * { visibility: visible !important; }
-            .label-wrapper {
-                display: flex !important;
-                page-break-after: always;
-                break-after: page;
-                page-break-inside: avoid;
-                break-inside: avoid;
-                margin: 0 !important;
-                border: none !important;
-                width: 70mm !important;
-                height: 26mm !important;
-                box-sizing: border-box !important;
-            }
-            .label-wrapper:last-child {
-                page-break-after: auto;
-                break-after: auto;
-            }
+    const labelCss = `
+        @page { size: 70mm 26mm; margin: 0; }
+        html, body { margin: 0 !important; padding: 0 !important; width: 70mm; background: #fff; }
+        * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .page {
+            width: 70mm;
+            height: 26mm;
+            overflow: hidden;
+            page-break-after: always;
+            break-after: page;
+            page-break-inside: avoid;
+            break-inside: avoid;
         }
+        .page:last-child { page-break-after: auto; break-after: auto; }
+
+        .label-wrapper { width: 70mm; height: 26mm; display: flex; flex-direction: row; box-sizing: border-box; background: #fff; border: none !important; }
+        .label-body { width: 40mm; height: 26mm; padding: 1mm; box-sizing: border-box; display: flex; flex-direction: row; justify-content: space-between; align-items: center; border-left: 0.2mm dashed #999; }
+        .logo-section { width: 19mm; height: 100%; display: flex; justify-content: center; align-items: center; text-align: center; }
+        .logo-img { width: 17mm; height: auto; max-height: 22mm; object-fit: contain; }
+        .data-section { width: 19mm; height: 100%; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; }
+        .qr-box { width: 9mm; height: 9mm; margin-bottom: 1mm; display: flex; justify-content: center; align-items: center; }
+        .qr-box img { width: 100%; height: 100%; display: block; object-fit: contain; }
+        .item-data { font-size: 6pt; font-weight: bold; line-height: 1.2; text-align: left; direction: ltr; width: 100%; color: #000; font-family: 'Cairo', Tahoma, Arial, sans-serif; }
+        .label-tail { width: 30mm; height: 26mm; display: flex; align-items: center; }
+        .tail-inner { width: 30mm; height: 4mm; border-top: 0.2mm dashed #999; border-bottom: 0.2mm dashed #999; }
     `;
-    document.head.appendChild(style);
 
-    const restore = () => {
-        if (origNext && origNext.parentNode === origParent) {
-            origParent.insertBefore(container, origNext);
-        } else {
-            origParent.appendChild(container);
+    let old = document.getElementById('zebraFrame');
+    if (old) old.remove();
+
+    const iframe = document.createElement('iframe');
+    iframe.id = 'zebraFrame';
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    iframe.style.visibility = 'hidden';
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentWindow.document;
+    doc.open();
+    doc.write(`<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<base href="${location.href}">
+<style>${labelCss}</style>
+</head>
+<body>${pagesHtml}</body>
+</html>`);
+    doc.close();
+
+    const doPrint = () => {
+        try {
+            iframe.contentWindow.focus();
+            iframe.contentWindow.print();
+        } catch(e) {
+            console.error(e);
         }
-        const s = document.getElementById('zebraPrintStyle');
-        if (s) s.remove();
-        window.removeEventListener('afterprint', restore);
+        setTimeout(() => { if (iframe.parentNode) iframe.remove(); }, 60000);
     };
 
-    window.addEventListener('afterprint', restore);
-    setTimeout(() => {
-        if (document.getElementById('zebraPrintStyle')) restore();
-    }, 60000);
-
-    window.print();
+    const imgs = iframe.contentWindow.document.images;
+    if (imgs.length === 0) {
+        setTimeout(doPrint, 300);
+    } else {
+        let loaded = 0, total = imgs.length;
+        const check = () => { loaded++; if (loaded >= total) setTimeout(doPrint, 200); };
+        for (const img of imgs) {
+            if (img.complete) check();
+            else { img.onload = check; img.onerror = check; }
+        }
+        setTimeout(doPrint, 1500);
+    }
 }
 
 document.getElementById('p_print_zebra').onclick = printZebra;
@@ -1147,6 +1162,7 @@ document.getElementById('p_library').onclick = () => guard(async () => {
     });
 });
 
+// بدء التطبيق
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 (async function(){
   if(!cfg.url||!cfg.key){show('setup');return}
