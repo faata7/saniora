@@ -14,6 +14,7 @@
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="qrcode.js"></script>
 <style>
+/* نفس الـ CSS السابق بدون تغيير */
 :root{
   --navy:#1F2A44;--navy2:#2C3B5E;--gold:#C9A227;--gold2:#E8C75A;--bg:#F5F3EE;--card:#fff;
   --ink:#1B2233;--mute:#7A8194;--line:#E7E3D8;--ok:#2E7D32;--bad:#C0392B;--warn:#B7791F;
@@ -24,7 +25,6 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo',Tahoma,Arial,sans-serif;font-size:15px; overflow-x: hidden; width: 100%; max-width: 100vw;}
 button,input,select{font-family:inherit}
 svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
-
 .appbar{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 12px}
 .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
 .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--gold2),var(--gold));display:grid;place-items:center;color:var(--navy)}
@@ -33,7 +33,6 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke
 .chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
 .chip.gold{background:rgba(232,199,90,.18);color:var(--gold2);border:1px solid rgba(232,199,90,.4)}
 .icon-btn{background:rgba(255,255,255,.1);border:0;color:#fff;width:38px;height:38px;border-radius:12px;display:grid;place-items:center}
-
 main{max-width:600px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
 .screen>*+*{margin-top:12px}
 .card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
@@ -41,7 +40,6 @@ main{max-width:600px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-i
 .muted{color:var(--mute)}
 .sec-title{display:flex;align-items:center;justify-content:space-between;font-weight:700;margin:4px 2px 0}
 .sec-title small{color:var(--mute);font-weight:400}
-
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:700;background:var(--navy);color:#fff}
 .btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--navy)}
 .btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
@@ -58,7 +56,6 @@ input:focus,select:focus{border-color:var(--gold);background:#fff}
 .check{display:flex;gap:10px;align-items:flex-start;padding:12px;background:#FBF6E3;border-radius:12px;font-size:14px}
 .check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--navy)}
 .link{background:none;border:0;color:var(--navy);font-weight:700;text-decoration:underline;padding:6px 2px;font-size:14px}
-
 .hero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:20px;padding:20px;position:relative;overflow:hidden}
 .hero:after{content:"";position:absolute;left:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(232,199,90,.35),transparent 70%)}
 .hero small{color:#B9C0D4;font-size:13px}
@@ -76,7 +73,6 @@ input:focus,select:focus{border-color:var(--gold);background:#fff}
 .bar-row b{font-weight:700}
 .bar-row .bar{grid-column:1/-1;height:6px;border-radius:6px;background:#EFEBDD;overflow:hidden}
 .bar-row .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:6px}
-
 .piece{border-radius:20px;background:#fff;box-shadow:var(--sh);overflow:hidden}
 .piece .top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .piece .top h2{margin:0;font-size:22px;font-weight:800}
@@ -105,13 +101,11 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0}
 .cand small{color:var(--mute)}
 ul.clean{list-style:none;margin:6px 0 0;padding:0}
 ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
-
 .tabbar{position:fixed;bottom:0;left:0;right:0;z-index:12;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(20,30,60,.06)}
 .tabbar button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mute);font-size:11.5px;font-weight:600;padding:6px 0;border-radius:12px}
 .tabbar button.on{color:var(--navy)}
 .tabbar button.on svg{stroke:var(--gold);stroke-width:2.2}
 .tabbar button.on:after{content:"";width:18px;height:3px;border-radius:3px;background:var(--gold);margin-top:1px}
-
 #scanner{position:fixed;inset:0;background:#000;z-index:30;display:flex;flex-direction:column}
 #scanner .bar{background:rgba(31,42,68,.96);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 12px;display:flex;align-items:center;gap:10px}
 #scanner .bar b{flex:1;font-size:15px}
@@ -120,12 +114,10 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
 #scanInfo{background:#fff;padding:12px 14px;font-size:14px;max-height:34vh;overflow:auto}
 .scan-tools{display:flex;gap:10px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:rgba(31,42,68,.96)}
 .scan-tools .btn{padding:11px;font-size:14px}
-
 .sheet-bg{position:fixed;inset:0;background:rgba(10,15,30,.5);z-index:40;display:flex;align-items:flex-end}
 .sheet{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-width:600px;margin:0 auto;animation:up .22s ease-out}
 .sheet h3{margin:0 0 10px;font-size:18px}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
-
 #busy{position:fixed;inset:0;background:rgba(255,255,255,.55);z-index:50;display:grid;place-items:center}
 .spin{width:44px;height:44px;border-radius:50%;border:4px solid #e4dfcf;border-top-color:var(--gold);animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -133,41 +125,22 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
 #toast.bad{background:var(--bad)}
 #toast.ok{background:var(--ok)}
 .empty{text-align:center;color:var(--mute);padding:20px 8px}
-
-/* تنسيقات الليبلات للطباعة */
-#labelsContainer { 
-    display: flex; 
-    flex-wrap: wrap; 
-    align-content: flex-start; 
-    gap: 5mm; 
-    padding: 5mm; 
-    box-sizing: border-box; 
-    background: #fff; 
-    width: 190mm; 
-    margin: 0 auto; 
-    max-width: 100%;
-    overflow-x: auto; 
-}
-.label-wrapper { width: 70mm; height: 22mm; display: flex; flex-direction: row; box-sizing: border-box; border: 0.1mm dashed #ccc; background-color: #fff; }
-.label-body { width: 40mm; height: 22mm; padding: 1mm; box-sizing: border-box; display: flex; flex-direction: row; justify-content: space-between; align-items: center; border-left: 0.2mm dashed #999; }
-
-/* تصميم اللوجو (صورة فقط) */
+#labelsContainer { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 5mm; padding: 5mm; box-sizing: border-box; background: #fff; width: 190mm; margin: 0 auto; max-width: 100%; overflow-x: auto; }
+.label-wrapper { width: 70mm; height: 26mm; display: flex; flex-direction: row; box-sizing: border-box; border: 0.1mm dashed #ccc; background-color: #fff; }
+.label-body { width: 40mm; height: 26mm; padding: 1mm; box-sizing: border-box; display: flex; flex-direction: row; justify-content: space-between; align-items: center; border-left: 0.2mm dashed #999; }
 .logo-section { width: 19mm; height: 100%; display: flex; justify-content: center; align-items: center; text-align: center; }
-.logo-img { width: 17mm; height: auto; max-height: 20mm; object-fit: contain; }
-
+.logo-img { width: 17mm; height: auto; max-height: 22mm; object-fit: contain; }
 .data-section { width: 19mm; height: 100%; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; }
-/* تصغير الـ QR */
 .qr-box { width: 9mm; height: 9mm; margin-bottom: 1mm; display: flex; justify-content: center; align-items: center; }
 .qr-box img { width: 100%; height: 100%; display: block; object-fit: contain; }
 .item-data { font-size: 6pt; font-weight: bold; line-height: 1.2; text-align: left; direction: ltr; width: 100%; color: #000; }
-.label-tail { width: 30mm; height: 22mm; display: flex; align-items: center; }
+.label-tail { width: 30mm; height: 26mm; display: flex; align-items: center; }
 .tail-inner { width: 30mm; height: 4mm; border-top: 0.2mm dashed #999; border-bottom: 0.2mm dashed #999; }
 .p-item-row{display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--line);}
 .p-item-row:last-child{border-bottom:0;}
 .p-item-row input[type="checkbox"]{width:22px; height:22px; accent-color:var(--gold); margin-left:10px;}
 .p-item-row label{display:flex; align-items:center; width:100%; cursor:pointer;}
 .p-item-date{font-size:11px; color:var(--mute); margin-right:auto;}
-
 @media screen and (max-width: 380px) {
   html, body { font-size: 14px; }
   .appbar { padding: 8px 10px; }
@@ -181,29 +154,17 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
   input, select { padding: 11px 12px; font-size: 15px; }
   .p-item-row { padding: 8px 0; }
 }
-
 @media print {
   body * { visibility: hidden; }
   .appbar, .tabbar, .no-print { display: none !important; }
   #labelsContainer, #labelsContainer * { visibility: visible; }
-  #labelsContainer { 
-      position: absolute; 
-      left: 0; 
-      top: 0; 
-      width: 100%; 
-      gap: 3mm; 
-      padding: 0; 
-      margin: 0; 
-      overflow: visible;
-      display: flex;
-      flex-wrap: wrap;
-  }
+  #labelsContainer { position: absolute; left: 0; top: 0; width: 100%; gap: 3mm; padding: 0; margin: 0; overflow: visible; display: flex; flex-wrap: wrap; }
   @page { size: A4; margin: 10mm; }
 }
 </style>
 </head>
 <body>
-
+<!-- HTML structure زي ما هو -->
 <header class="appbar no-print">
   <div class="brand">
     <div class="logo"><svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 18M15 3l-3 18"/></svg></div>
@@ -248,33 +209,27 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
   <div class="card" id="hItems"><div class="empty">جاري التحميل...</div></div>
 </section>
 
-<!-- صفحة الاستلام -->
 <section id="receive" class="screen" hidden>
   <div class="alert ok" id="r_session" hidden></div>
-  
   <div class="card">
     <h3>استلام قطعة</h3>
     <div style="display:flex; gap:10px; margin-bottom:12px;">
       <label style="flex:1; font-size:14px; font-weight:bold;"><input type="radio" name="receiveType" value="new" checked onchange="toggleReceiveType()"> جديدة (بدون QR)</label>
       <label style="flex:1; font-size:14px; font-weight:bold;"><input type="radio" name="receiveType" value="scan" onchange="toggleReceiveType()"> قديمة (بـ QR)</label>
     </div>
-
     <div id="scanSection" style="display:none; margin-bottom:10px;">
       <div class="row">
         <label class="field"><input id="r_serial_scan" placeholder="امسح الكود"></label>
         <button class="btn gold sm" id="r_scan_btn">مسح</button>
       </div>
     </div>
-
     <div id="newSerialSection">
         <div class="alert" style="background:#EEF0F6; color:var(--navy); font-weight:bold; text-align:center;">
             سيتم توليد سيريال جديد تلقائياً عند الحفظ
         </div>
     </div>
-    
     <div id="r_msg" style="margin-top:10px" hidden></div>
   </div>
-
   <div class="card" id="r_form">
     <h3>بيانات القطعة</h3>
     <label class="field"><span>الصنف</span><select id="r_item"></select></label>
@@ -300,7 +255,6 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
     <button class="link" id="s_lost">الليبل ضاع؟ ابحث بالوزن</button>
     <div id="s_msg" hidden></div>
   </div>
-
   <div class="card" id="s_lostbox" hidden>
     <h3>بيع بدون ليبل</h3>
     <div class="two">
@@ -310,7 +264,6 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
     <button class="btn soft" id="l_find" style="margin-top:12px">ابحث عن القطعة المطابقة</button>
     <div id="l_list"></div>
   </div>
-
   <div id="s_form" hidden>
     <div class="piece" id="s_piece"></div>
     <div class="card" style="margin-top:12px">
@@ -337,7 +290,6 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
     <div class="result" id="f_calc" style="margin-top:12px"></div>
     <div class="sticky" style="margin-top:12px"><button class="btn gold" id="f_ok">مراجعة وتأكيد البيع</button></div>
   </div>
-
   <div class="card" id="s_done" hidden></div>
 </section>
 
@@ -350,7 +302,6 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
     </div>
     <button class="link" id="q_lost" style="margin-top:10px">الليبل ضاع أو تلف؟ ابحث بالوزن والنوع</button>
   </div>
-  
   <div class="card" id="q_lostbox" hidden>
     <h3>البحث بالوزن</h3>
     <div class="two">
@@ -361,11 +312,9 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
     <button class="btn soft" id="q_l_find" style="margin-top:12px">ابحث عن القطعة</button>
     <div id="q_l_list" style="margin-top:10px"></div>
   </div>
-
   <div id="q_card" hidden></div>
 </section>
 
-<!-- صفحة الجرد والطباعة -->
 <section id="check" class="screen" hidden>
   <div class="card no-print">
     <h3>جرد بالكاميرا</h3>
@@ -378,20 +327,18 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
   <div class="card no-print" style="margin-top:16px; border-top: 2px solid var(--gold); padding-top: 16px;">
     <h3>🖨️ طباعة الليبلات</h3>
     <button class="btn soft" id="p_refresh" style="margin-bottom:12px">🔄 تحديث البيانات</button>
-    
     <div class="field" style="margin-bottom:12px">
       <span>🔍 تصفية حسب الصنف:</span>
       <select id="p_filter" onchange="renderPrintList()"></select>
     </div>
-
     <div id="p_list" style="max-height:250px; overflow-y:auto; border:1px solid var(--line); border-radius:8px; padding:8px; margin-bottom:12px">
       جاري التحميل...
     </div>
-
     <button class="btn gold" id="p_generate" style="margin-bottom:8px">👁️ معاينة وتوليد الليبلات</button>
-    <button class="btn soft" id="p_print" style="border-color:var(--bad); color:var(--bad)">📥 طباعة / حفظ PDF</button>
+    <button class="btn" id="p_print_zebra" style="margin-bottom:8px; background:#2a2a2a;">🦓 طباعة Zebra (ليبل لكل صفحة)</button>
+    <button class="btn soft" id="p_print" style="border-color:var(--bad); color:var(--bad); margin-bottom:8px;">📥 طباعة A4 / حفظ PDF</button>
+    <button class="btn ghost" id="p_library" style="border-color:var(--gold); color:var(--navy);">🏷️ مكتبة البنود (حرفين إنجليزي)</button>
   </div>
-  
   <div id="labelsContainer"></div>
 </section>
 </main>
@@ -451,15 +398,8 @@ function enter(id){
   if(id==='home')loadHome();
   if(id==='receive')resetReceive();
   if(id==='sell')resetSell();
-  if(id==='lookup'){
-    $('#q_serial').value='';
-    $('#q_card').hidden=true;
-    $('#q_lostbox').hidden=true;
-  }
-  if(id==='check'){
-    $('#k_res').hidden=true;
-    loadPrintData();
-  }
+  if(id==='lookup'){$('#q_serial').value='';$('#q_card').hidden=true;$('#q_lostbox').hidden=true;}
+  if(id==='check'){$('#k_res').hidden=true;loadPrintData();}
   show(id);
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
@@ -485,7 +425,6 @@ async function openScanner(cb,opts){
   $('#scanTitle').textContent=opts.title||'وجّه الكاميرا على الـ QR أو الباركود';
   qr=new Html5Qrcode('reader');
   openScanner.cb=cb;openScanner.opts=opts;
-  
   const formats = [
     Html5QrcodeSupportedFormats.QR_CODE,
     Html5QrcodeSupportedFormats.CODE_128,
@@ -496,16 +435,10 @@ async function openScanner(cb,opts){
     Html5QrcodeSupportedFormats.UPC_E,
     Html5QrcodeSupportedFormats.ITF
   ];
-
   try{
     await qr.start(
       {facingMode:'environment'},
-      {
-        fps: 15, 
-        qrbox: (w,h) => {const s=Math.floor(Math.min(w,h)*0.7);return{width:s,height:s}}, 
-        aspectRatio: 1.0,
-        formatsToSupport: formats
-      },
+      {fps: 15, qrbox: (w,h) => {const s=Math.floor(Math.min(w,h)*0.7);return{width:s,height:s}}, aspectRatio: 1.0, formatsToSupport: formats},
       text => {
         const now=Date.now();
         if(text===lastCode&&now-lastTime<1800)return;
@@ -575,7 +508,6 @@ $('#hRefresh').onclick=loadHome;
 $('#qSell').onclick=()=>{enter('sell');$('#s_scan').click()};
 $('#qReceive').onclick=()=>{enter('receive');$('#r_scan').click()};
 
-// === تعديلات الاستلام ===
 let rDef={item:'',mk:'',src:''};
 function toggleReceiveType() {
     const type = document.querySelector('input[name="receiveType"]:checked').value;
@@ -615,38 +547,19 @@ $('#r_save').onclick=()=>guard(async()=>{
   const type = document.querySelector('input[name="receiveType"]:checked').value;
   const serial = type === 'scan' ? $('#r_serial_scan').value.trim() : '';
   const d={
-    serial: serial, 
-    item:$('#r_item').value,
-    weight:$('#r_w').value,
-    makingPerGram:$('#r_mk').value,
-    source:$('#r_src').value.trim(),
-    note:$('#r_note').value.trim(),
-    alreadyInStock:$('#r_old').checked,
-    isNewSerial: (type === 'new')
+    serial: serial, item:$('#r_item').value, weight:$('#r_w').value, makingPerGram:$('#r_mk').value,
+    source:$('#r_src').value.trim(), note:$('#r_note').value.trim(),
+    alreadyInStock:$('#r_old').checked, isNewSerial: (type === 'new')
   };
-  
   if(!d.weight)throw new Error('اكتب الوزن');
-  
   const res = await api('receive',d);
   sessionCount++;rDef={item:d.item,mk:d.makingPerGram,src:d.source};
-  
   openSheet(`<h3 style="color:var(--ok)">✅ تم استلام القطعة</h3>
   <div class="muted" style="margin-bottom:14px">الرقم: ${esc(res.serial)} — ${esc(d.item)}</div>
   <button class="btn ghost" id="sh_edit_new" style="margin-bottom:8px">تعديل بيانات هذه القطعة ✏️</button>
   <button class="btn gold" id="sh_next_scan">استلام قطعة أخرى 📷</button>`);
-  
-  $('#sh_edit_new').onclick = () => {
-    closeSheet();
-    enter('lookup');
-    $('#q_serial').value = res.serial;
-    doLookup(res.serial);
-  };
-  
-  $('#sh_next_scan').onclick = () => {
-    closeSheet();
-    resetReceive();
-    setTimeout(()=>$('#r_scan_btn').click(), 300);
-  };
+  $('#sh_edit_new').onclick = () => {closeSheet(); enter('lookup'); $('#q_serial').value = res.serial; doLookup(res.serial);};
+  $('#sh_next_scan').onclick = () => {closeSheet(); resetReceive(); setTimeout(()=>$('#r_scan_btn').click(), 300);};
 });
 
 function resetSell(){
@@ -748,28 +661,16 @@ function doSell(){guard(async()=>{
 
 $('#q_scan').onclick=()=>openScanner(s=>{$('#q_serial').value=s;doLookup(s)});
 $('#q_serial').onchange=()=>doLookup($('#q_serial').value.trim());
-
-$('#q_lost').onclick=()=>{
-  $('#q_card').hidden=true;
-  $('#q_lostbox').hidden=false;
-  $('#q_l_list').innerHTML='';
-};
-
+$('#q_lost').onclick=()=>{$('#q_card').hidden=true;$('#q_lostbox').hidden=false;$('#q_l_list').innerHTML='';};
 $('#q_l_find').onclick=()=>guard(async()=>{
   const w=$('#q_l_w').value;if(!w)throw new Error('اكتب الوزن');
   const j=await api('candidates',{item:$('#q_l_item').value,source:$('#q_l_src').value,weight:w});
   const box=$('#q_l_list');box.innerHTML='';
-  
   if(!j.candidates.length) box.innerHTML='<div class="alert" style="margin-top:10px">لا توجد قطعة في المخزن مطابقة لهذا البحث.</div>';
-  
   j.candidates.forEach(c=>{
     const b=document.createElement('button');b.className='cand';
     b.innerHTML=`<span><b>${esc(c.item)}</b> — ${fmt(c.weight)} جم<br><small>${esc(c.serial)} · ${esc(c.source||'بدون تاجر')} · فرق ${fmt(c.diff)} جم</small></span><span>عرض ‹</span>`;
-    b.onclick=()=>{
-      $('#q_lostbox').hidden=true;
-      $('#q_serial').value=c.serial;
-      doLookup(c.serial);
-    };
+    b.onclick=()=>{$('#q_lostbox').hidden=true;$('#q_serial').value=c.serial;doLookup(c.serial);};
     box.appendChild(b);
   });
 });
@@ -782,7 +683,6 @@ function doLookup(s){guard(async()=>{
   const p=j.piece;let extra;
   if(p.status==='مباع')extra=`<div><small>تاريخ البيع</small><b>${esc(p.saleDate)}</b></div><div><small>سعر البيع</small><b>${fmt(p.salePrice)}</b></div><div><small>مصنعية البيع</small><b>${fmt(p.makingRevenue)}</b></div><div><small>ربح المصنعيات</small><b>${fmt(p.profit)}</b></div>`;
   else extra=`<div><small>أقل سعر اليوم</small><b>${fmt(p.minPrice)}</b></div><div><small>السعر المقترح</small><b>${fmt(p.suggested)}</b></div><div><small>أيام في المخزن</small><b>${esc(p.days)}</b></div><div><small>المصدر</small><b>${esc(p.source||'—')}</b></div>`;
-  
   let buttons = '';
   if(p.status === 'مباع') {
     buttons = `<button class="btn soft" id="q_return" style="margin-top:12px; border-color:var(--bad); color:var(--bad)">إرجاع القطعة للمخزن 🔙</button>`;
@@ -791,32 +691,10 @@ function doLookup(s){guard(async()=>{
                <button class="btn ghost" id="q_edit" style="margin-top:8px">تعديل بيانات القطعة ✏️</button>
                <button class="btn soft" id="q_del" style="margin-top:8px; color:var(--bad); border-color:var(--bad)">إزالة الـ QR (إرجاع لبدون باركود) 🗑️</button>`;
   }
-
   c.innerHTML=`<div class="piece">${pieceCard(p,extra)}</div>${buttons}`;
-  
   if($('#q_sell'))$('#q_sell').onclick=()=>{enter('sell');$('#s_serial').value=p.serial;loadSale(p.serial,false)};
-  
-  if($('#q_return'))$('#q_return').onclick=()=>{
-    if(confirm('هل أنت متأكد من إرجاع هذه القطعة للمخزن وحذف فاتورة البيع؟')) {
-      guard(async()=>{
-        await api('returnPiece', {serial: p.serial});
-        toast('تم إرجاع القطعة للمخزن بنجاح', 'ok');
-        doLookup(p.serial);
-      })();
-    }
-  };
-
-  if($('#q_del'))$('#q_del').onclick=()=>{
-    if(confirm('هل أنت متأكد من إزالة هذا الباركود؟ سيتم نقل القطعة للمخزون العام (بدون QR).')) {
-      guard(async()=>{
-        await api('deletePiece', {serial: p.serial});
-        toast('تم إزالة الباركود بنجاح', 'ok');
-        $('#q_card').hidden=true;
-        $('#q_serial').value='';
-      })();
-    }
-  };
-
+  if($('#q_return'))$('#q_return').onclick=()=>{if(confirm('هل أنت متأكد من إرجاع هذه القطعة للمخزن وحذف فاتورة البيع؟')){guard(async()=>{await api('returnPiece', {serial: p.serial});toast('تم إرجاع القطعة للمخزن بنجاح', 'ok');doLookup(p.serial);})();}};
+  if($('#q_del'))$('#q_del').onclick=()=>{if(confirm('هل أنت متأكد من إزالة هذا الباركود؟ سيتم نقل القطعة للمخزون العام (بدون QR).')){guard(async()=>{await api('deletePiece', {serial: p.serial});toast('تم إزالة الباركود بنجاح', 'ok');$('#q_card').hidden=true;$('#q_serial').value='';})();}};
   if($('#q_edit'))$('#q_edit').onclick=()=>{
     openSheet(`<h3>تعديل بيانات القطعة</h3>
     <label class="field"><span>الصنف</span><select id="e_item">${meta.items.map(i=>`<option ${i.name===p.item?'selected':''}>${esc(i.name)}</option>`).join('')}</select></label>
@@ -824,33 +702,13 @@ function doLookup(s){guard(async()=>{
       <label class="field"><span>الوزن (جم)</span><input id="e_w" type="number" step="0.01" value="${p.weight}"></label>
       <label class="field"><span>مصنعية الجرام</span><input id="e_mk" type="number" value="${p.makingPerGram}"></label>
     </div>
-    
-    <label class="check" style="margin-top:12px">
-      <input type="checkbox" id="e_old" ${p.alreadyInStock ? 'checked' : ''}>
-      <span>القطعة كانت موجودة بالمخزون مسبقاً (لا تخصم من الوارد)</span>
-    </label>
-
+    <label class="check" style="margin-top:12px"><input type="checkbox" id="e_old" ${p.alreadyInStock ? 'checked' : ''}><span>القطعة كانت موجودة بالمخزون مسبقاً (لا تخصم من الوارد)</span></label>
     <div class="two" style="margin-top:14px"><button class="btn soft" id="e_cancel">إلغاء</button><button class="btn gold" id="e_save">حفظ التعديل</button></div>`);
-    
     $('#e_cancel').onclick=closeSheet;
-    $('#e_save').onclick=()=>{
-      closeSheet();
-      guard(async()=>{
-        await api('editPiece', {
-          serial: p.serial, 
-          item: $('#e_item').value, 
-          weight: $('#e_w').value, 
-          makingPerGram: $('#e_mk').value,
-          alreadyInStock: $('#e_old').checked
-        });
-        toast('تم تعديل القطعة بنجاح', 'ok');
-        doLookup(p.serial);
-      })();
-    };
+    $('#e_save').onclick=()=>{closeSheet();guard(async()=>{await api('editPiece', {serial: p.serial, item: $('#e_item').value, weight: $('#e_w').value, makingPerGram: $('#e_mk').value, alreadyInStock: $('#e_old').checked});toast('تم تعديل القطعة بنجاح', 'ok');doLookup(p.serial);})();};
   };
 })}
 
-// === نظام الجرد بالكاميرا ===
 $('#k_start').onclick=()=>guard(async()=>{
   const item=$('#k_item').value;
   const j=await api('stock',{item:item});
@@ -878,7 +736,6 @@ $('#k_start').onclick=()=>guard(async()=>{
   },{continuous:true,info:true,title:'جرد — امسح كل القطع ثم أغلق'});
 });
 
-// === نظام الطباعة ===
 let printItems = [];
 let selectedPrintIds = new Set();
 
@@ -886,30 +743,24 @@ async function loadPrintData() {
     const listDiv = document.getElementById('p_list');
     listDiv.innerHTML = "⏳ جاري التحميل...";
     selectedPrintIds.clear();
-    
     try {
         const res = await api('get_print_data', {}, true);
         printItems = res.pieces;
-
         if (printItems.length === 0) {
             listDiv.innerHTML = "لا توجد قطع في المخزن.";
             document.getElementById('p_filter').innerHTML = '<option value="ALL">كل الأصناف</option>';
             return;
         }
-
         printItems.sort((a, b) => {
             let dateA = a.date ? new Date(a.date.split('/').reverse().join('-')).getTime() : 0;
             let dateB = b.date ? new Date(b.date.split('/').reverse().join('-')).getTime() : 0;
             return dateB - dateA;
         });
-
         const filterSelect = document.getElementById('p_filter');
         const uniqueNames = [...new Set(printItems.map(item => item.item).filter(Boolean))];
         filterSelect.innerHTML = '<option value="ALL">كل الأصناف</option>' + 
             uniqueNames.map(name => `<option value="${name}">${name}</option>`).join('');
-
         renderPrintList();
-
     } catch (e) {
         listDiv.innerHTML = "❌ خطأ: " + e.message;
     }
@@ -919,12 +770,7 @@ function renderPrintList() {
     const listDiv = document.getElementById('p_list');
     const filterVal = document.getElementById('p_filter').value;
     const filtered = filterVal === 'ALL' ? printItems : printItems.filter(item => item.item === filterVal);
-
-    if (filtered.length === 0) {
-        listDiv.innerHTML = "لا توجد قطع مطابقة.";
-        return;
-    }
-
+    if (filtered.length === 0) {listDiv.innerHTML = "لا توجد قطع مطابقة.";return;}
     listDiv.innerHTML = filtered.map((item) => {
         const id = item.serial;
         const isChecked = selectedPrintIds.has(String(id)) ? 'checked' : '';
@@ -952,40 +798,26 @@ function togglePrintSelection(cb) {
 document.getElementById('p_generate').onclick = () => {
     const container = document.getElementById('labelsContainer');
     container.innerHTML = '';
-    
-    if (selectedPrintIds.size === 0) {
-        alert("الرجاء تحديد قطعة واحدة على الأقل.");
-        return;
-    }
-
+    if (selectedPrintIds.size === 0) {alert("الرجاء تحديد قطعة واحدة على الأقل.");return;}
     const selectedItems = printItems.filter(item => selectedPrintIds.has(String(item.serial)));
-
     selectedItems.forEach((item) => {
         const qrData = `ID:${item.serial}|W:${item.weight}|K:${item.karat}`;
-        
-        // 1. إنشاء الـ QR وتحويله لصورة Base64
         const qr = QRCode.create(qrData, "H");
         const size = qr.size;
-        const scale = 10; // دقة عالية
+        const scale = 10;
         const canvas = document.createElement('canvas');
         canvas.width = size * scale;
         canvas.height = size * scale;
         const ctx = canvas.getContext('2d');
-        
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        
         ctx.fillStyle = '#000000';
         for (let y = 0; y < size; y++) {
             for (let x = 0; x < size; x++) {
-                if (qr.get(x, y)) {
-                    ctx.fillRect(x * scale, y * scale, scale, scale);
-                }
+                if (qr.get(x, y)) {ctx.fillRect(x * scale, y * scale, scale, scale);}
             }
         }
         const imgDataUrl = canvas.toDataURL('image/png');
-
-        // 2. بناء الليبل
         const label = document.createElement('div');
         label.className = 'label-wrapper';
         label.innerHTML = `
@@ -1003,18 +835,96 @@ document.getElementById('p_generate').onclick = () => {
                     </div>
                 </div>
             </div>
-            <div class="label-tail">
-                <div class="tail-inner"></div>
-            </div>
+            <div class="label-tail"><div class="tail-inner"></div></div>
         `;
         container.appendChild(label);
     });
 };
 
-document.getElementById('p_print').onclick = () => window.print();
+document.getElementById('p_print').onclick = () => {
+    const s = document.getElementById('zebraPrintStyle');
+    if (s) s.remove();
+    window.print();
+};
+
+function printZebra() {
+    const container = document.getElementById('labelsContainer');
+    if (!container.children.length) {
+        document.getElementById('p_generate').click();
+        if (!container.children.length) return;
+    }
+    let style = document.getElementById('zebraPrintStyle');
+    if (style) style.remove();
+    style = document.createElement('style');
+    style.id = 'zebraPrintStyle';
+    style.textContent = `
+        @media print {
+            @page { size: 70mm 26mm; margin: 0; }
+            #labelsContainer { gap: 0 !important; padding: 0 !important; display: block !important; position: static !important;}
+            .label-wrapper { page-break-after: always; break-after: page; page-break-inside: avoid; break-inside: avoid; margin: 0 !important; border: none !important; width: 70mm !important; height: 26mm !important;}
+            .label-wrapper:last-child { page-break-after: auto; break-after: auto;}
+        }
+    `;
+    document.head.appendChild(style);
+    window.print();
+    setTimeout(() => {const s = document.getElementById('zebraPrintStyle'); if (s) s.remove();}, 1500);
+}
+
+document.getElementById('p_print_zebra').onclick = printZebra;
 document.getElementById('p_refresh').onclick = loadPrintData;
 
-// بدء التطبيق
+// === مكتبة البنود (حرفين إنجليزي) ===
+document.getElementById('p_library').onclick = () => guard(async () => {
+    const j = await api('get_prefix_library', {});
+    const lib = j.library || {};
+    const items = Object.keys(lib);
+    
+    let rows = '';
+    if (items.length === 0) {
+        rows = '<div class="alert">لا يوجد حروف محفوظة بعد — أول طباعة ستولدها تلقائياً (حرفين إنجليزي لكل بند).</div>';
+    } else {
+        rows = items.map(name => `
+            <div style="display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line);">
+                <span style="flex: 1; font-weight: bold;">${esc(name)}</span>
+                <input type="text" data-item="${esc(name)}" value="${esc(lib[name])}" maxlength="2" style="width: 80px; padding: 6px; text-align: center; font-size: 18px; font-weight: bold; border: 1.5px solid var(--line); border-radius: 8px; text-transform: uppercase; direction: ltr;">
+                <button class="lib-del" data-item="${esc(name)}" style="background: var(--bad); color: #fff; border: 0; padding: 6px 10px; border-radius: 6px; font-size: 12px;">حذف</button>
+            </div>
+        `).join('');
+    }
+    
+    openSheet(`<h3>🏷️ مكتبة البنود (حرفين إنجليزي)</h3>
+    <div class="muted" style="font-size: 12px; margin-bottom: 10px;">كل بند له حرفين إنجليزي (A-Z). الكود النهائي: <b>XY-S3-CX-WP</b> (XY = الحرفين)</div>
+    <div style="max-height: 50vh; overflow-y: auto; margin-bottom: 12px;">${rows}</div>
+    <div class="two"><button class="btn soft" id="lib_close">إغلاق</button><button class="btn gold" id="lib_save">حفظ التعديلات</button></div>`);
+    
+    $('#lib_close').onclick = closeSheet;
+    $('#lib_save').onclick = () => guard(async () => {
+        const inputs = document.querySelectorAll('input[data-item]');
+        for (const inp of inputs) {
+            const item = inp.getAttribute('data-item');
+            const prefix = inp.value.trim().toUpperCase();
+            if (!prefix) continue;
+            if (!/^[A-Z]{2}$/.test(prefix)) {
+                alert('الحرفين لازم يكونوا إنجليزي (A-Z) بطول 2: ' + item);
+                return;
+            }
+            await api('set_prefix', { item: item, prefix: prefix });
+        }
+        toast('تم حفظ المكتبة', 'ok');
+        closeSheet();
+    });
+    
+    document.querySelectorAll('.lib-del').forEach(btn => {
+        btn.onclick = () => guard(async () => {
+            const item = btn.getAttribute('data-item');
+            if (!confirm('حذف "' + item + '" من المكتبة؟')) return;
+            await api('delete_prefix', { item: item });
+            toast('تم الحذف', 'ok');
+            closeSheet();
+        });
+    });
+});
+
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 (async function(){
   if(!cfg.url||!cfg.key){show('setup');return}
