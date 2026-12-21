@@ -170,7 +170,7 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
 @page{size:A4;margin:10mm}
 @media print{
   html,body{background:#fff!important;margin:0!important;padding:0!important}
-  body>*:not(#preview):not(#zebraFrame){display:none!important}
+  body>*:not(#preview){display:none!important}
   #preview{position:static!important;display:block!important;overflow:visible!important;background:#fff!important;height:auto!important}
   #preview .pbar{display:none!important}
   #labelsRoot{padding:0!important;zoom:1!important;transform:none!important}
@@ -966,6 +966,7 @@ window.addEventListener('resize', () => { if (!$('#preview').hidden) fitPreview(
 function openPreview(items) {
   if (!items.length) { toast('حدّد قطعة واحدة على الأقل', 'bad'); return false; }
   if (typeof QRCode === 'undefined') { toast('مولّد الـ QR غير متاح — تأكد أن ملف qrcode.js مرفوع', 'bad'); return false; }
+  removeZebraStyle();
   previewItems = items;
   const p = a4Pages(items);
   $('#labelsRoot').innerHTML = p.html;
@@ -973,8 +974,17 @@ function openPreview(items) {
   $('#preview').hidden = false; fitPreview();
   return true;
 }
-$('#pv_close').addEventListener('click', () => { $('#preview').hidden = true; $('#labelsRoot').innerHTML = ''; });
-$('#pv_a4').addEventListener('click', () => { fitPreview(); window.print(); });
+$('#pv_close').addEventListener('click', () => {
+  removeZebraStyle();
+  $('#preview').hidden = true;
+  $('#labelsRoot').innerHTML = '';
+  previewItems = [];
+});
+$('#pv_a4').addEventListener('click', () => {
+  removeZebraStyle();
+  fitPreview();
+  setTimeout(() => window.print(), 100);
+});
 $('#pv_zebra').addEventListener('click', () => printZebra(previewItems));
 $('#p_generate').addEventListener('click', () => openPreview(selectedItems()));
 $('#p_print_a4').addEventListener('click', () => { if (openPreview(selectedItems())) setTimeout(() => window.print(), 300); });
@@ -990,52 +1000,48 @@ async function printSerials(serials) {
   });
 }
 
-/* ===== Zebra print (mobile-compatible) =====
-   Uses a VISIBLE iframe so mobile browsers load & print it properly.
-   The iframe is hidden automatically after the print dialog closes. */
+/* ===== Zebra print: CSS override + window.print() على الصفحة الرئيسية ===== */
+function removeZebraStyle() {
+  const s = document.getElementById('zebraPrintStyle');
+  if (s) s.remove();
+}
+
+function applyZebraStyle() {
+  removeZebraStyle();
+  const H = Number(cfg.labelH) || 26;
+  const style = document.createElement('style');
+  style.id = 'zebraPrintStyle';
+  style.textContent = `
+    @media print {
+      @page { size: 70mm ${H}mm; margin: 0; }
+      html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; width: 70mm !important; }
+      body > *:not(#preview) { display: none !important; }
+      #preview { position: static !important; display: block !important; overflow: visible !important; background: #fff !important; height: auto !important; inset: auto !important; width: 70mm !important; }
+      #preview .pbar { display: none !important; }
+      #labelsRoot { padding: 0 !important; zoom: 1 !important; transform: none !important; width: 70mm !important; }
+      .page { display: block !important; width: 70mm !important; height: auto !important; margin: 0 !important; padding: 0 !important; gap: 0 !important; box-shadow: none !important; overflow: visible !important; page-break-after: auto !important; break-after: auto !important; }
+      .label { page-break-after: always !important; break-after: always !important; page-break-inside: avoid !important; break-inside: avoid !important; margin: 0 !important; }
+      .label:last-child { page-break-after: auto !important; break-after: auto !important; }
+      .label .cut { display: none !important; }
+    }
+  `;
+  document.head.appendChild(style);
+
+  const cleanup = () => { removeZebraStyle(); window.removeEventListener('afterprint', cleanup); };
+  window.addEventListener('afterprint', cleanup);
+  setTimeout(cleanup, 30000);
+}
+
 function printZebra(items) {
   if (!items.length) { toast('لا توجد ليبلات', 'bad'); return; }
   if (typeof QRCode === 'undefined') { toast('مولّد الـ QR غير متاح — تأكد أن ملف qrcode.js مرفوع', 'bad'); return; }
-
-  const H = Number(cfg.labelH) || 26;
-  const css = $('#labelStyle').textContent;
-  const pages = items.map(it => '<div class="zp">' + labelHtml(it, false) + '</div>').join('');
-
-  const old = $('#zebraFrame'); if (old) old.remove();
-
-  const f = document.createElement('iframe');
-  f.id = 'zebraFrame';
-  f.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;border:0;z-index:9999;background:#fff;';
-  document.body.appendChild(f);
-
-  const doc = f.contentWindow.document;
-  doc.open();
-  doc.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><base href="${esc(location.href)}"><style>${css}
-@page{size:70mm ${H}mm;margin:0}
-html,body{margin:0!important;padding:0!important;background:#fff}
-.zp{width:70mm;height:${H}mm;overflow:hidden;break-after:page;page-break-after:always}
-.zp:last-child{break-after:auto;page-break-after:auto}
-.label{break-inside:avoid}
-</style></head><body>${pages}</body></html>`);
-  doc.close();
-
-  const fire = () => {
-    try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { console.error(e); }
-    setTimeout(() => { try { f.style.display = 'none'; } catch (e) {} }, 3000);
-  };
-
-  const imgs = f.contentWindow.document.images;
-  if (imgs.length === 0) {
-    setTimeout(fire, 400);
-  } else {
-    let loaded = 0, total = imgs.length, fired = false;
-    const check = () => { loaded++; if (loaded >= total && !fired) { fired = true; setTimeout(fire, 400); } };
-    for (const img of imgs) {
-      if (img.complete) check();
-      else { img.onload = check; img.onerror = check; }
-    }
-    setTimeout(() => { if (!fired) { fired = true; fire(); } }, 1800);
-  }
+  previewItems = items;
+  const p = a4Pages(items);
+  $('#labelsRoot').innerHTML = p.html;
+  $('#preview').hidden = false;
+  fitPreview();
+  applyZebraStyle();
+  setTimeout(() => window.print(), 100);
 }
 
 $('#p_library').addEventListener('click', () => guard(async () => {
