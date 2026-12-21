@@ -143,12 +143,9 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
 .p-item-row label{display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0;cursor:pointer}
 .p-item-row input[type="checkbox"]{width:22px;height:22px;accent-color:var(--gold);flex:0 0 auto;margin:2px 0 0}
 .p-item-date{font-size:11px;color:var(--mute);white-space:nowrap}
-
-/* ================= الليبلات (لا تغيّر الأبعاد) ================= */
 </style>
 
 <style id="labelStyle">
-/* Label total 70mm x H: body 40mm x H on the LEFT, tail 30mm x 4mm centered on the RIGHT */
 .label{position:relative;width:70mm;flex:0 0 auto;direction:ltr;background:#fff;color:#000;box-sizing:border-box}
 .label .cut{position:absolute;left:0;top:0;width:70mm;overflow:visible;pointer-events:none;stroke:#9a9a9a}
 .lb-body{position:absolute;left:0;top:0;width:40mm;box-sizing:border-box;padding:1.5mm;display:flex;direction:rtl;align-items:center;gap:1mm}
@@ -162,7 +159,6 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
 .lb-txt{margin-top:0.6mm;text-align:left;font:700 5.6pt/2.25mm Arial,'Segoe UI',Tahoma,sans-serif;color:#000;white-space:nowrap}
 .lb-sn{font:700 4.4pt/1.8mm Arial,sans-serif;word-break:break-all;white-space:normal}
 
-/* معاينة الصفحات */
 #preview{position:fixed;inset:0;z-index:35;background:#d4d4d4;overflow:auto}
 #preview .pbar{position:sticky;top:0;z-index:2;background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 8px}
 #preview .pbar b{flex:1 1 100%;font-size:14px}
@@ -174,7 +170,7 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
 @page{size:A4;margin:10mm}
 @media print{
   html,body{background:#fff!important;margin:0!important;padding:0!important}
-  body>*:not(#preview){display:none!important}
+  body>*:not(#preview):not(#zebraFrame){display:none!important}
   #preview{position:static!important;display:block!important;overflow:visible!important;background:#fff!important;height:auto!important}
   #preview .pbar{display:none!important}
   #labelsRoot{padding:0!important;zoom:1!important;transform:none!important}
@@ -432,7 +428,6 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 const fmt = n => Number(n || 0).toLocaleString('en-US', {maximumFractionDigits: 2});
 const wstr = w => String(parseFloat(Number(w || 0).toFixed(2)));
 
-// ✅ الافتراضي: 26mm (ستاندرد الطابعة الحرارية), 10mm QR
 const DEFAULT_CFG = {url:'', key:'', re:'', brand:'السنورة', sub:'للمصوغات والمجوهرات', labelH:26, qrMm:10, logoMode:'text', showSerial:false};
 let cfg = Object.assign({}, DEFAULT_CFG);
 try { cfg = Object.assign({}, DEFAULT_CFG, JSON.parse(localStorage.getItem('sn_cfg') || '{}')); } catch (e) {}
@@ -936,7 +931,6 @@ $('#p_refresh').addEventListener('click', () => loadPrintData(true));
 
 function selectedItems() { return printItems.filter(i => selectedPrint.has(String(i.serial))); }
 
-/* --- بناء الليبل: 70mm × H (26mm افتراضي) ، الجسم 40mm يسار ، الذيل 30×4mm يمين في المنتصف --- */
 function qrSvg(text) {
   const q = QRCode.create(text, 'M'), n = q.size; let rects = '';
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.get(x, y)) rects += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
@@ -944,14 +938,12 @@ function qrSvg(text) {
 }
 function labelHtml(item, withCut) {
   const H = Number(cfg.labelH) || 26, q = Number(cfg.qrMm) || 10, t = (H - 4) / 2;
-  // ✅ karat fallback للـ 21 لو مش موجود
   const w = wstr(item.weight), k = String(item.karat || 21);
   const payload = 'ID:' + item.serial + '|W:' + w + '|K:' + k;
   const logo = cfg.logoMode === 'image'
     ? '<img class="lg-img" src="logo.png" alt="" onerror="this.style.display=\'none\'">'
     : `<div class="lg-name">${esc(cfg.brand)}</div><div class="lg-line"></div><div class="lg-sub">${esc(cfg.sub)}</div>`;
   const cut = withCut ? `<svg class="cut" viewBox="0 0 70 ${H}" width="70mm" height="${H}mm"><path d="M0.1 0.1H40V${t}H69.9V${t + 4}H40V${H - 0.1}H0.1Z" fill="none" stroke-width="0.2" stroke-dasharray="1.2 0.8"/></svg>` : '';
-  // ✅ فلترة S-XXX من الكود السري
   const scRaw = String(item.secretCode || '').trim();
   const sec = scRaw && !/^S-XXX/i.test(scRaw) ? scRaw : '';
   const lines = 'W: ' + esc(w) + 'g<br>K: ' + esc(k) + (sec ? '<br>' + esc(sec) : '') + (cfg.showSerial ? '<br><span class="lb-sn">' + esc(item.serial) + '</span>' : '');
@@ -998,18 +990,26 @@ async function printSerials(serials) {
   });
 }
 
-/* --- Zebra: ليبل واحد لكل صفحة بحجم 70mm × H عبر iframe منفصل --- */
+/* ===== Zebra print (mobile-compatible) =====
+   Uses a VISIBLE iframe so mobile browsers load & print it properly.
+   The iframe is hidden automatically after the print dialog closes. */
 function printZebra(items) {
   if (!items.length) { toast('لا توجد ليبلات', 'bad'); return; }
   if (typeof QRCode === 'undefined') { toast('مولّد الـ QR غير متاح — تأكد أن ملف qrcode.js مرفوع', 'bad'); return; }
+
   const H = Number(cfg.labelH) || 26;
   const css = $('#labelStyle').textContent;
   const pages = items.map(it => '<div class="zp">' + labelHtml(it, false) + '</div>').join('');
+
   const old = $('#zebraFrame'); if (old) old.remove();
+
   const f = document.createElement('iframe');
-  f.id = 'zebraFrame'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+  f.id = 'zebraFrame';
+  f.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;border:0;z-index:9999;background:#fff;';
   document.body.appendChild(f);
-  const doc = f.contentWindow.document; doc.open();
+
+  const doc = f.contentWindow.document;
+  doc.open();
   doc.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><base href="${esc(location.href)}"><style>${css}
 @page{size:70mm ${H}mm;margin:0}
 html,body{margin:0!important;padding:0!important;background:#fff}
@@ -1018,7 +1018,24 @@ html,body{margin:0!important;padding:0!important;background:#fff}
 .label{break-inside:avoid}
 </style></head><body>${pages}</body></html>`);
   doc.close();
-  setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { toast('تعذرت الطباعة', 'bad'); } setTimeout(() => f.remove(), 60000); }, 500);
+
+  const fire = () => {
+    try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { console.error(e); }
+    setTimeout(() => { try { f.style.display = 'none'; } catch (e) {} }, 3000);
+  };
+
+  const imgs = f.contentWindow.document.images;
+  if (imgs.length === 0) {
+    setTimeout(fire, 400);
+  } else {
+    let loaded = 0, total = imgs.length, fired = false;
+    const check = () => { loaded++; if (loaded >= total && !fired) { fired = true; setTimeout(fire, 400); } };
+    for (const img of imgs) {
+      if (img.complete) check();
+      else { img.onload = check; img.onerror = check; }
+    }
+    setTimeout(() => { if (!fired) { fired = true; fire(); } }, 1800);
+  }
 }
 
 $('#p_library').addEventListener('click', () => guard(async () => {
