@@ -1162,4 +1162,51 @@ function printZebra(items) {
   previewItems = items;
   const p = a4Pages(items);
   $('#labelsRoot').innerHTML = p.html;
- 
+  $('#preview').hidden = false;
+  fitPreview();
+  applyZebraStyle();
+  setTimeout(() => window.print(), 100);
+}
+$('#p_print_zebra').addEventListener('click', () => { const it = selectedItems(); if (!it.length) { toast('حدّد قطعة واحدة على الأقل', 'bad'); return; } printZebra(it); });
+
+/* ====================== مكتبة حروف البنود ====================== */
+$('#p_library').addEventListener('click', () => guard(async () => {
+  const j = await api('get_prefix_library', {});
+  const lib = j.library || {}, names = Object.keys(lib);
+  const rows = names.length ? names.map(n => `<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)">
+      <span style="flex:1;font-weight:700">${esc(n)}</span>
+      <input type="text" data-item="${esc(n)}" data-old="${esc(lib[n])}" value="${esc(lib[n])}" maxlength="2" style="width:80px;padding:6px;text-align:center;font-size:18px;font-weight:700;text-transform:uppercase;direction:ltr">
+      <button type="button" class="lib-del btn danger sm" data-item="${esc(n)}">حذف</button></div>`).join('')
+    : '<div class="alert">لا توجد حروف محفوظة بعد — تُولَّد تلقائياً مع أول كود سري لكل بند.</div>';
+  openSheet(`<h3>🏷️ حروف البنود</h3>
+    <div class="muted" style="font-size:12.5px;margin-bottom:10px">كل بند له حرفان إنجليزيان. شكل الكود: <b dir="ltr">XY-S3-C1-WP</b></div>
+    <div style="max-height:50vh;overflow-y:auto;margin-bottom:12px">${rows}</div>
+    <div class="two"><button class="btn soft" id="lib_close" type="button">إغلاق</button><button class="btn gold" id="lib_save" type="button">حفظ التعديلات</button></div>`);
+  $('#lib_close').addEventListener('click', closeSheet);
+  $('#lib_save').addEventListener('click', () => guard(async () => {
+    for (const inp of $$('#sheet input[data-item]')) {
+      const prefix = inp.value.trim().toUpperCase(), old = inp.getAttribute('data-old');
+      if (!prefix || prefix === old) continue;
+      if (!/^[A-Z]{2}$/.test(prefix)) throw new Error('الحرفان لازم يكونا إنجليزي (A-Z)');
+      await api('set_prefix', {item: inp.getAttribute('data-item'), prefix: prefix});
+    }
+    toast('تم حفظ المكتبة', 'ok'); closeSheet();
+  }));
+  $$('#sheet .lib-del').forEach(btn => btn.addEventListener('click', () => guard(async () => {
+    const item = btn.getAttribute('data-item');
+    if (!confirm('حذف "' + item + '" من المكتبة؟')) return;
+    await api('delete_prefix', {item: item}); toast('تم الحذف', 'ok'); closeSheet();
+  })));
+}));
+
+window.addEventListener('unhandledrejection', e => { if (e && e.reason) toast(friendly(e.reason), 'bad'); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+(async function () {
+  fillSetup();
+  if (!cfg.url || !cfg.key) { show('setup'); return; }
+  try { await loadMeta(); enter('home'); }
+  catch (e) { toast(friendly(e), 'bad'); show('setup'); }
+})();
+</script>
+</body>
+</html>
