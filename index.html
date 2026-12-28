@@ -982,140 +982,48 @@ function splitSerialZPL(s) {
 
 function generateLabelZPL(items, opts) {
   opts = opts || {};
-  const PW = 672, LL = 304; // 84×38 mm @ 8 dots/mm
   const brand = opts.brandText || cfg.brandEn || 'SENIORA';
 
   function tag(p, ox, oy) {
     const r = [];
     const serial = String(p.serial || '').trim();
-    const [s1, s2] = splitSerialZPL(serial);
     const scRaw = String(p.secretCode || '').trim();
     const secret = scRaw && !/^S-XXX/i.test(scRaw) ? scRaw : '';
-    const w = String(p.weight == null ? '' : p.weight).replace(/g$/i, '').trim();
-    const k = (p.karat != null && p.karat !== '') ? p.karat : 18;
-    const qr = 'ID:' + serial + '|W:' + w + '|K:' + k;
+    const center = (y, size, text) =>
+      r.push(`^CF0,${size}`, `^FO${8+ox},${y+oy}^FB144,1,0,C^FD${text}^FS`);
 
-    // Rect + divider
-    r.push(`^FO${8+ox},${112+oy}^GB144,184,2^FS`);
-    r.push(`^FO${8+ox},${204+oy}^GB144,2,2^FS`);
-    // Logo text
-    r.push(`^CF0,14`);
-    r.push(`^FO${45+ox},${148+oy}^FD${brand}^FS`);
-    // Secret code (under logo, above divider)
-    if (secret) {
-      r.push(`^CF0,12`);
-      r.push(`^FO${42+ox},${170+oy}^FD${secret}^FS`);
-    }
-    // QR (left side of bottom half)
-    r.push(`^FO${14+ox},${220+oy}^BQN,2,2,2^FDQA,${qr}^FS`);
-    // Serial (right side, 2 lines)
-    r.push(`^CF0,12`);
-    r.push(`^FO${80+ox},${234+oy}^FD${s1}^FS`);
-    if (s2) r.push(`^FO${80+ox},${254+oy}^FD${s2}^FS`);
+    // النصف العلوي: لوجو + كود سري
+    if (LOGO_HEX) r.push(`^FO${16+ox},${116+oy}${LOGO_HEX.replace(',,', ',')}^FS`);
+    else center(132, 18, brand);
+    if (secret) center(172, 16, secret);
+
+    // النصف السفلي: QR يمين والسيريال شمال، بدون خطوط
+    // السيريال فقط. النسخة 1 (21×21) تكفي 20 حرف كبير/أرقام/شرطة بتصحيح M
+    const compact = serial.length <= 20 && /^[0-9A-Z $%*+\-.\/:]+$/.test(serial);
+    const mag = compact ? 4 : 3;                  // 4 = المربع 0.5 مم
+    const size = (compact ? 21 : 25) * mag;
+    const x = 64;                                 // يمين التاج، وبينه وبين السيريال 8 نقاط
+    const y = 208 - 10;                           // ^BQ بينزّل الكود 10 نقاط
+    const data = compact ? `MM,A${serial}` : `MA,${serial}`;
+    r.push(`^FO${x+ox},${y+oy}^BQN,2,${mag}^FD${data}^FS`);
+
+    // السيريال شمال: SN- ثم التاريخ ثم الوقت
+    const m = /^(SN-)(\d{6})(.*)$/.exec(serial);
+    const lines = m ? [m[1], m[2]].concat(m[3].match(/.{1,6}/g) || []) : (serial.match(/.{1,6}/g) || []);
+    const top = 250 - Math.floor(lines.length * 20 / 2);  // متوسّط رأسياً مع الـ QR
+    lines.forEach((t, n) => r.push(`^A0N,16,14^FO${8+ox},${top+n*20+oy}^FB48,1,0,C^FD${t}^FS`));
     return r;
   }
 
-  const z = ['^XA', '^MNY', `^PW${PW}`, `^LL${LL}`, '^LH0,0', '^CI28', '^PR3', '^MD15', '^SD20', '^FWN'];
-
-  // كل صفحة (ستيكر) = 2 Tags — لو العدد فردي، الـ tag 2 بتكرر tag 1
+  const z = ['^XA', '^MNY', `^PW${LABEL_PW}`, `^LL${LABEL_LL}`, '^LH0,0', '^CI28', '^PR3', '^MD15', '^SD20', '^FWN'];
   for (let i = 0; i < items.length; i += 2) {
-    const p1 = items[i];
-    const p2 = items[i + 1] || items[i];
-    z.push(...tag(p1, 0, 0));       // Tag 1 — تحت يسار
-    z.push(...tag(p2, 492, -96));   // Tag 2 — فوق يمين (معكوس)
+    if (i) z.push('^XZ', '^XA');                  // ستيكر جديد لكل قطعتين
+    z.push(...tag(items[i], 0, 0));
+    z.push(...tag(items[i + 1] || items[i], 492, -96));
   }
-
   z.push('^XZ');
   return z.join('\n');
 }
-
-function showLabelZPL(items) {
-  items = items && items.length ? items : selectedItems();
-  if (!items.length) { toast('حدّد قطعة واحدة على الأقل', 'bad'); return; }
-  const zpl = generateLabelZPL(items);
-  const sheetCount = Math.ceil(items.length / 2);
-
-  openSheet(`<h3>📋 ZPL جاهز للإرسال (${items.length} ليبل — ${sheetCount} ستيكر)</h3>
-    <div class="muted" style="font-size:12px;margin-bottom:8px;line-height:1.7">
-      <b>الخطوات:</b><br>
-      1. انسخ النص<br>
-      2. افتح <b>Zebra Setup Utilities</b><br>
-      3. اختر الطابعة → <b>Open Communication With Printer</b><br>
-      4. الصق → <b>Send</b>
-    </div>
-    <textarea id="zplOut" style="width:100%;min-height:220px;font-family:'Courier New',monospace;font-size:10px;direction:ltr;text-align:left;padding:8px;border:1px solid #ccc;border-radius:8px;background:#F9F9F9" readonly>${esc(zpl)}</textarea>
-    <div class="two" style="margin-top:10px">
-      <button class="btn soft" id="zplCopy" type="button">📋 نسخ</button>
-      <button class="btn gold" id="zplClose" type="button">إغلاق</button>
-    </div>`);
-  setTimeout(() => {
-    const btn = document.getElementById('zplCopy');
-    if (btn) btn.addEventListener('click', () => {
-      const ta = document.getElementById('zplOut');
-      ta.select();
-      try { document.execCommand('copy'); toast('تم النسخ', 'ok'); } catch(e) { toast('تعذر النسخ', 'bad'); }
-    });
-  }, 50);
-  const closeBtn = document.getElementById('zplClose');
-  if (closeBtn) closeBtn.addEventListener('click', closeSheet);
-}
-
-$('#p_print_zpl').addEventListener('click', () => showLabelZPL());
-$('#pv_zpl').addEventListener('click', () => showLabelZPL(previewItems));
-
-/* ====================== A4 / PDF / Zebra (احتياطي) ====================== */
-function qrSvg(text) {
-  const q = QRCode.create(text, 'M'), n = q.size; let rects = '';
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.get(x, y)) rects += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" preserveAspectRatio="xMidYMid meet" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="#fff"/><g fill="#000">${rects}</g></svg>`;
-}
-function labelHtml(item, withCut) {
-  const H = Number(cfg.labelH) || 26, q = Number(cfg.qrMm) || 10, t = (H - 4) / 2;
-  const w = wstr(item.weight), k = String(item.karat || 21);
-  const payload = 'ID:' + item.serial + '|W:' + w + '|K:' + k;
-  const logo = cfg.logoMode === 'image'
-    ? '<img class="lg-img" src="logo.png" alt="" onerror="this.style.display=\'none\'">'
-    : `<div class="lg-name">${esc(cfg.brand)}</div><div class="lg-line"></div><div class="lg-sub">${esc(cfg.sub)}</div>`;
-  const cut = withCut ? `<svg class="cut" viewBox="0 0 70 ${H}" width="70mm" height="${H}mm"><path d="M0.1 0.1H40V${t}H69.9V${t + 4}H40V${H - 0.1}H0.1Z" fill="none" stroke-width="0.2" stroke-dasharray="1.2 0.8"/></svg>` : '';
-  const scRaw = String(item.secretCode || '').trim();
-  const sec = scRaw && !/^S-XXX/i.test(scRaw) ? scRaw : '';
-  const lines = 'W: ' + esc(w) + 'g<br>K: ' + esc(k) + (sec ? '<br>' + esc(sec) : '') + (cfg.showSerial ? '<br><span class="lb-sn">' + esc(item.serial) + '</span>' : '');
-  return `<div class="label" style="height:${H}mm">${cut}<div class="lb-body" style="height:${H}mm"><div class="lb-logo">${logo}</div>
-    <div class="lb-data"><div class="lb-qr" style="width:${q}mm;height:${q}mm">${qrSvg(payload)}</div><div class="lb-txt">${lines}</div></div></div></div>`;
-}
-function a4Pages(items) {
-  const H = Number(cfg.labelH) || 26, cols = 2, rows = Math.max(1, Math.floor((277 + 5) / (H + 5))), per = cols * rows, pages = [];
-  for (let i = 0; i < items.length; i += per) pages.push('<div class="page">' + items.slice(i, i + per).map(it => labelHtml(it, true)).join('') + '</div>');
-  return {html: pages.join(''), pages: pages.length};
-}
-
-let previewItems = [];
-function fitPreview() {
-  const root = $('#labelsRoot'), need = 190 * 3.7795 + 24, avail = window.innerWidth;
-  root.style.zoom = avail < need ? String(Math.max(0.3, (avail - 8) / need)) : '1';
-}
-window.addEventListener('resize', () => { if (!$('#preview').hidden) fitPreview(); });
-
-function openPreview(items) {
-  if (!items.length) { toast('حدّد قطعة واحدة على الأقل', 'bad'); return false; }
-  if (typeof QRCode === 'undefined') { toast('مولّد الـ QR غير متاح', 'bad'); return false; }
-  removeZebraStyle();
-  previewItems = items;
-  const p = a4Pages(items);
-  $('#labelsRoot').innerHTML = p.html;
-  $('#pv_title').textContent = items.length + ' ليبل — ' + p.pages + ' صفحة A4 (ارتفاع ' + (cfg.labelH || 26) + 'مم)';
-  $('#preview').hidden = false; fitPreview();
-  return true;
-}
-$('#pv_close').addEventListener('click', () => {
-  removeZebraStyle();
-  $('#preview').hidden = true;
-  $('#labelsRoot').innerHTML = '';
-  previewItems = [];
-});
-$('#pv_a4').addEventListener('click', () => { removeZebraStyle(); fitPreview(); window.print(); });
-$('#p_generate').addEventListener('click', () => openPreview(selectedItems()));
-$('#p_print_a4').addEventListener('click', () => { if (openPreview(selectedItems())) setTimeout(() => window.print(), 300); });
 
 async function printSerials(serials) {
   await guard(async () => {
