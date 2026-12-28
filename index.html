@@ -10,7 +10,7 @@
 <link rel="icon" href="logo.png">
 <title>الياسمينورة — إدارة المشغولات</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Roboto+Mono:wght@700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
 <style>
@@ -42,7 +42,7 @@ main{max-width:600px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-i
 .muted{color:var(--mute)}
 .sec-title{display:flex;align-items:center;justify-content:space-between;font-weight:700;margin:4px 2px 0}
 
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:700;background:var(--navy);color:#fff}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:700;background:var(--navy);color:#fff;cursor:pointer}
 .btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--navy)}
 .btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
 .btn.soft{background:#EEF0F6;color:var(--navy)}
@@ -146,13 +146,13 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
 </style>
 
 <style id="labelStyle">
-.label{position:relative;width:70mm;flex:0 0 auto;direction:ltr;background:#fff;color:#000;box-sizing:border-box}
+.label{position:relative;width:70mm;flex:0 0 auto;direction:ltr;background:#fff;color:#000;box-sizing:border-box;overflow:hidden}
 .label .cut{position:absolute;left:0;top:0;width:70mm;overflow:visible;pointer-events:none;stroke:#9a9a9a}
 .lb-body{position:absolute;left:0;top:0;width:40mm;box-sizing:border-box;padding:1.5mm;display:flex;direction:rtl;align-items:center;gap:1.2mm}
 .lb-logo{flex:0 0 21mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.lg-name{font:900 15pt/1.05 'Cairo','Segoe UI',Tahoma,Arial,sans-serif;color:#000}
+.lg-name{font:900 14pt/1.05 'Cairo','Segoe UI',Tahoma,Arial,sans-serif;color:#000}
 .lg-line{width:13mm;height:0;border-top:0.35mm solid #000;margin:0.8mm 0}
-.lg-sub{font:700 4.8pt/1.25 'Cairo','Segoe UI',Tahoma,Arial,sans-serif;color:#000}
+.lg-sub{font:700 4.6pt/1.25 'Cairo','Segoe UI',Tahoma,Arial,sans-serif;color:#000}
 .lg-img{max-width:20mm;max-height:16mm;object-fit:contain}
 .lb-data{flex:0 0 15mm;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;direction:ltr}
 .lb-qr svg{display:block;width:100%;height:100%;stroke:none}
@@ -464,6 +464,42 @@ const DEFAULT_CFG = {url:'', key:'', re:'', brand:'الياسمينورة', sub:
 let cfg = Object.assign({}, DEFAULT_CFG);
 try { cfg = Object.assign({}, DEFAULT_CFG, JSON.parse(localStorage.getItem('sn_cfg') || '{}')); } catch (e) {}
 let meta = null, cur = null, sessionCount = 0, deferredInstall = null, busyCount = 0;
+let previewItems = [];
+let LOGO_HEX = '';
+const LABEL_PW = 696, LABEL_LL = 336;
+
+/* تحويل صورة logo.png إلى ZPL Hex */
+(async function loadLogoHex() {
+  try {
+    const img = new Image();
+    img.src = 'logo.png';
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+    const c = document.createElement('canvas');
+    const w = 120, h = Math.round((img.height / img.width) * w);
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    const data = ctx.getImageData(0, 0, w, h).data;
+    const bytesPerRow = Math.ceil(w / 8);
+    let hex = '';
+    for (let y = 0; y < h; y++) {
+      for (let bx = 0; bx < bytesPerRow; bx++) {
+        let b = 0;
+        for (let bit = 0; bit < 8; bit++) {
+          const x = bx * 8 + bit;
+          if (x < w) {
+            const i = (y * w + x) * 4;
+            const lum = 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
+            if (lum < 140) b |= (1 << (7 - bit));
+          }
+        }
+        hex += b.toString(16).toUpperCase().padStart(2, '0');
+      }
+    }
+    LOGO_HEX = `^GFA,${(hex.length/2)*h},${(hex.length/2)*h},${bytesPerRow},${hex}`;
+  } catch (e) { LOGO_HEX = ''; }
+})();
 
 function busy(on) { busyCount = Math.max(0, busyCount + (on ? 1 : -1)); $('#busy').hidden = busyCount === 0; }
 function toast(msg, kind) { const t = $('#toast'); t.textContent = msg; t.className = kind || ''; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3600); }
@@ -964,14 +1000,97 @@ $('#p_refresh').addEventListener('click', () => loadPrintData(true));
 
 function selectedItems() { return printItems.filter(i => selectedPrint.has(String(i.serial))); }
 
-/* ====================== ZPL — الطباعة المباشرة على ZD220t ====================== */
-function splitSerialZPL(s) {
-  s = String(s || '').trim();
-  if (s.length <= 8) return [s, ''];
-  const mid = Math.ceil(s.length / 2);
-  return [s.slice(0, mid), s.slice(mid)];
+/* ====================== المعاينة وتوليد الليبل ====================== */
+function qrSvg(text, mm) {
+  const q = QRCode.create(String(text || ''), 'M');
+  const n = q.size, quiet = 2, total = n + quiet * 2;
+  let rects = '';
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++)
+      if (q.get(x, y)) rects += `<rect x="${x + quiet}" y="${y + quiet}" width="1" height="1"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${mm}mm" height="${mm}mm" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><g fill="#000">${rects}</g></svg>`;
 }
 
+function labelHtml(p, H) {
+  const qrMm = Number(cfg.qrMm) || 10;
+  const data = String(p.serial || '');
+  const brand = cfg.brand || 'الياسمينورة';
+  const sub = cfg.sub || 'مجوهرات ومصوغات';
+  const logoHtml = cfg.logoMode === 'image'
+    ? `<img class="lg-img" src="logo.png" alt="">`
+    : `<div class="lg-name">${esc(brand)}</div><div class="lg-line"></div><div class="lg-sub">${esc(sub)}</div>`;
+  const codeText = p.secretCode ? esc(p.secretCode) : '';
+  const snText = esc(data);
+  return `<div class="label" style="height:${H}mm">
+    <div class="lb-body" style="height:${H}mm">
+      <div class="lb-logo">${logoHtml}</div>
+      <div class="lb-data">
+        <div class="lb-qr" style="width:${qrMm}mm;height:${qrMm}mm">${qrSvg(data, qrMm)}</div>
+        ${codeText ? `<div class="lb-txt">${codeText}</div>` : ''}
+        ${cfg.showSerial ? `<div class="lb-sn">${snText}</div>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function a4Pages(items) {
+  const H = Number(cfg.labelH) || 26;
+  // 190mm عرض / 70mm عرض الليبل = 2 أعمدة مع فراغ 5mm
+  const perRow = 2, rowH = H + 5, pageH = 276;
+  const perPage = perRow * Math.floor((pageH + 5) / rowH);
+  let html = '', pages = 0;
+  for (let i = 0; i < items.length; i += perPage) {
+    pages++;
+    const chunk = items.slice(i, i + perPage);
+    html += `<div class="page">` + chunk.map(p => labelHtml(p, H)).join('') + `</div>`;
+  }
+  return {html, pages};
+}
+
+function fitPreview() {
+  const root = $('#labelsRoot');
+  const vw = window.innerWidth - 16;
+  const pageW = 190 * 3.7795; // px
+  const zoom = Math.min(1, vw / pageW);
+  root.style.zoom = zoom;
+}
+
+function showLabelPreview(items) {
+  if (!items || !items.length) { toast('حدّد قطعة واحدة على الأقل', 'bad'); return; }
+  previewItems = items;
+  const p = a4Pages(items);
+  $('#pv_title').textContent = 'معاينة ' + items.length + ' ليبل (' + p.pages + ' صفحة)';
+  $('#labelsRoot').innerHTML = p.html;
+  $('#preview').hidden = false;
+  fitPreview();
+}
+
+function showLabelZPL(items) {
+  if (!items || !items.length) { toast('حدّد قطعة واحدة على الأقل', 'bad'); return; }
+  previewItems = items;
+  const zpl = generateLabelZPL(items);
+  openSheet(`<h3>📋 ZPL جاهز للإرسال</h3>
+    <p class="muted" style="margin:0 0 8px;font-size:13px">انسخ الأوامر وأرسلها لطابعة Zebra ZD220t.</p>
+    <textarea id="zpl_out" readonly style="width:100%;height:220px;direction:ltr;font:12px/1.4 monospace;border:1px solid var(--line);border-radius:10px;padding:10px">${esc(zpl)}</textarea>
+    <div class="two" style="margin-top:10px">
+      <button class="btn soft" id="zpl_copy" type="button">📋 نسخ ZPL</button>
+      <button class="btn gold" id="zpl_close" type="button">إغلاق</button>
+    </div>`);
+  $('#zpl_close').addEventListener('click', closeSheet);
+  $('#zpl_copy').addEventListener('click', () => {
+    const ta = $('#zpl_out'); ta.select();
+    if (navigator.clipboard) navigator.clipboard.writeText(zpl).then(() => toast('تم نسخ ZPL', 'ok'));
+    else { document.execCommand('copy'); toast('تم نسخ ZPL', 'ok'); }
+  });
+}
+
+function printA4(items) {
+  if (!items.length) { toast('لا توجد ليبلات', 'bad'); return; }
+  showLabelPreview(items);
+  setTimeout(() => window.print(), 120);
+}
+
+/* ====================== ZPL — الطباعة المباشرة على ZD220t ====================== */
 function generateLabelZPL(items, opts) {
   opts = opts || {};
   const brand = opts.brandText || cfg.brandEn || 'ALYASMINOURA';
@@ -982,14 +1101,12 @@ function generateLabelZPL(items, opts) {
     const scRaw = String(p.secretCode || '').trim();
     const secret = scRaw && !/^S-XXX/i.test(scRaw) ? scRaw : '';
     const center = (y, size, text) =>
-      r.push(`^CF0,${size}`, `^FO${8+ox},${y+oy}^FB144,1,0,C^FD${text}^FS`);
+      r.push(`^CF0,${size}`, `^FO${8+ox},${y+oy}^FB144,1,0,C^FD${esc(text)}^FS`);
 
-    // النصف العلوي: لوجو + كود سري
-    if (LOGO_HEX) r.push(`^FO${16+ox},${116+oy}${LOGO_HEX.replace(',,', ',')}^FS`);
+    if (LOGO_HEX) r.push(`^FO${16+ox},${116+oy}${LOGO_HEX}^FS`);
     else center(132, 18, brand);
     if (secret) center(172, 18, secret);
 
-    // النصف السفلي: QR يمين والسيريال شمال، مع خطوط أكبر للسيريال
     const compact = serial.length <= 20 && /^[0-9A-Z $%*+\-.\/:]+$/.test(serial);
     const mag = compact ? 4 : 3;
     const x = 64;
@@ -997,11 +1114,10 @@ function generateLabelZPL(items, opts) {
     const data = compact ? `MM,A${serial}` : `MA,${serial}`;
     r.push(`^FO${x+ox},${y+oy}^BQN,2,${mag}^FD${data}^FS`);
 
-    // السيريال شمال: خط أكبر 22,20
     const m = /^(SN-)(\d{6})(.*)$/.exec(serial);
     const lines = m ? [m[1], m[2]].concat(m[3].match(/.{1,6}/g) || []) : (serial.match(/.{1,6}/g) || []);
     const top = 248 - Math.floor(lines.length * 22 / 2);
-    lines.forEach((t, n) => r.push(`^A0N,22,20^FO${8+ox},${top+n*22+oy}^FB48,1,0,C^FD${t}^FS`));
+    lines.forEach((t, n) => r.push(`^A0N,22,20^FO${8+ox},${top+n*22+oy}^FB48,1,0,C^FD${esc(t)}^FS`));
     return r;
   }
 
@@ -1065,7 +1181,35 @@ function printZebra(items) {
   applyZebraStyle();
   setTimeout(() => window.print(), 100);
 }
-$('#p_print_zebra').addEventListener('click', () => { const it = selectedItems(); if (!it.length) { toast('حدّد قطعة واحدة على الأقل', 'bad'); return; } printZebra(it); });
+
+/* ====================== ربط أزرار الطباعة ====================== */
+$('#p_generate').addEventListener('click', () => {
+  const items = selectedItems();
+  if (!items.length) { toast('حدّد قطعة واحدة على الأقل', 'bad'); return; }
+  showLabelPreview(items);
+});
+$('#p_print_zpl').addEventListener('click', () => {
+  const items = selectedItems();
+  if (!items.length) { toast('حدّد قطعة واحدة على الأقل', 'bad'); return; }
+  showLabelZPL(items);
+});
+$('#p_print_a4').addEventListener('click', () => {
+  const items = selectedItems();
+  if (!items.length) { toast('حدّد قطعة واحدة على الأقل', 'bad'); return; }
+  printA4(items);
+});
+$('#p_print_zebra').addEventListener('click', () => {
+  const items = selectedItems();
+  if (!items.length) { toast('حدّد قطعة واحدة على الأقل', 'bad'); return; }
+  printZebra(items);
+});
+$('#pv_close').addEventListener('click', () => { $('#preview').hidden = true; });
+$('#pv_zpl').addEventListener('click', () => { if (previewItems.length) showLabelZPL(previewItems); });
+$('#pv_a4').addEventListener('click', () => {
+  if (!previewItems.length) return;
+  removeZebraStyle();
+  setTimeout(() => window.print(), 50);
+});
 
 /* ====================== مكتبة حروف البنود ====================== */
 $('#p_library').addEventListener('click', () => guard(async () => {
