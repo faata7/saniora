@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="logo.png">
-<title>الياسمينورة — إدارة المشغولات</title>
+<title>السنيورة — إدارة المشغولات</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Roboto+Mono:wght@700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -167,8 +167,8 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
 
 <header class="appbar">
   <div class="brand">
-    <div class="logo"><img src="logo.png" alt="الياسمينورة"></div>
-    <div><b>الياسمينورة</b><small id="subtitle">إدارة المشغولات</small></div>
+    <div class="logo"><img src="logo.png" alt="السنيورة"></div>
+    <div><b>السنيورة</b><small id="subtitle">إدارة المشغولات</small></div>
   </div>
   <div class="chip gold" id="goldChip" hidden>عيار 21 <b id="goldVal">—</b></div>
   <button class="icon-btn" id="gear" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -191,7 +191,7 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
         <label class="field"><span>ارتفاع الليبل (مم)</span><select id="c_lh"><option value="22">22</option><option value="26">26</option></select></label>
         <label class="field"><span>حجم الـ QR (مم)</span><select id="c_qr"><option value="10">10</option><option value="9">9</option><option value="11">11</option></select></label>
       </div>
-      <label class="field" style="margin-top:10px"><span>الشعار</span><select id="c_logo"><option value="text">نص (الياسمينورة + السطر الصغير)</option><option value="image">صورة logo.png</option></select></label>
+      <label class="field" style="margin-top:10px"><span>الشعار</span><select id="c_logo"><option value="text">نص (السنيورة + السطر الصغير)</option><option value="image">صورة logo.png</option></select></label>
       <label class="check" style="margin-top:10px"><input type="checkbox" id="c_sn" checked><span>اطبع السيريال تحت الكود على الليبل</span></label>
     </details>
     <button class="btn" id="c_save" style="margin-top:14px">حفظ والاتصال</button>
@@ -199,7 +199,7 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
   </div>
   <div class="card" id="installCard" hidden>
     <h3>تثبيت التطبيق</h3>
-    <p class="muted" style="margin:0 0 10px">ثبّت الياسمينورة على شاشة الموبايل ليعمل كتطبيق كامل.</p>
+    <p class="muted" style="margin:0 0 10px">ثبّت السنيورة على شاشة الموبايل ليعمل كتطبيق كامل.</p>
     <button class="btn gold" id="installBtn">تثبيت</button>
   </div>
 </section>
@@ -444,9 +444,15 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 const fmt = n => Number(n || 0).toLocaleString('en-US', {maximumFractionDigits: 2});
 const wstr = w => String(parseFloat(Number(w || 0).toFixed(2)));
 
-const DEFAULT_CFG = {url:'', key:'', re:'', brand:'الياسمينورة', sub:'مجوهرات ومصوغات', labelH:26, qrMm:10, logoMode:'text', showSerial:true, brandEn:'ALYASMINOURA'};
+const DEFAULT_CFG = {url:'', key:'', re:'', brand:'السنيورة', sub:'مجوهرات ومصوغات', labelH:26, qrMm:10, logoMode:'text', showSerial:true, brandEn:'SENIORA'};
 let cfg = Object.assign({}, DEFAULT_CFG);
 try { cfg = Object.assign({}, DEFAULT_CFG, JSON.parse(localStorage.getItem('sn_cfg') || '{}')); } catch (e) {}
+// ترحيل الاسم القديم تلقائياً
+if (cfg.brand === 'الياسمينورة' || cfg.brand === 'ALYASMINOURA') {
+  cfg.brand = 'السنيورة';
+  cfg.brandEn = 'SENIORA';
+  try { localStorage.setItem('sn_cfg', JSON.stringify(cfg)); } catch (e) {}
+}
 let meta = null, cur = null, sessionCount = 0, deferredInstall = null, busyCount = 0;
 let previewItems = [];
 let LOGO_HEX = '';
@@ -997,7 +1003,7 @@ function qrSvg(text, mm) {
 function labelHtml(p, H) {
   const qrMm = Number(cfg.qrMm) || 10;
   const data = String(p.serial || '');
-  const brand = cfg.brand || 'الياسمينورة';
+  const brand = cfg.brand || 'السنيورة';
   const sub = cfg.sub || 'مجوهرات ومصوغات';
   const logoHtml = cfg.logoMode === 'image'
     ? `<img class="lg-img" src="logo.png" alt="">`
@@ -1075,7 +1081,7 @@ function printA4(items) {
 /* ====================== ZPL ====================== */
 function generateLabelZPL(items, opts) {
   opts = opts || {};
-  const brand = opts.brandText || cfg.brandEn || 'ALYASMINOURA';
+  const brand = opts.brandText || cfg.brandEn || 'SENIORA';
 
   function tag(p, ox, oy) {
     const r = [];
