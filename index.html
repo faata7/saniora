@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<title>السنيورة — إدارة المشغولات</title>
+<link rel="icon" href="logo.png">
+<title>الياسمينورة — إدارة المشغولات</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -27,7 +27,8 @@ svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke
 
 .appbar{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 12px}
 .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
-.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--gold2),var(--gold));display:grid;place-items:center;color:var(--navy)}
+.logo{width:38px;height:38px;border-radius:12px;background:#fff;display:grid;place-items:center;color:var(--navy);overflow:hidden;padding:3px}
+.logo img{width:100%;height:100%;object-fit:contain}
 .brand b{display:block;font-size:18px;font-weight:800;line-height:1.1}
 .brand small{color:#B9C0D4;font-size:11.5px}
 .chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
@@ -147,16 +148,16 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
 <style id="labelStyle">
 .label{position:relative;width:70mm;flex:0 0 auto;direction:ltr;background:#fff;color:#000;box-sizing:border-box}
 .label .cut{position:absolute;left:0;top:0;width:70mm;overflow:visible;pointer-events:none;stroke:#9a9a9a}
-.lb-body{position:absolute;left:0;top:0;width:40mm;box-sizing:border-box;padding:1.5mm;display:flex;direction:rtl;align-items:center;gap:1mm}
-.lb-logo{flex:0 0 22mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.lg-name{font:800 15pt/1.05 'Cairo','Segoe UI',Tahoma,Arial,sans-serif;color:#000}
-.lg-line{width:13mm;height:0;border-top:0.3mm solid #000;margin:0.9mm 0}
-.lg-sub{font:600 4.6pt/1.25 'Cairo','Segoe UI',Tahoma,Arial,sans-serif;color:#000}
+.lb-body{position:absolute;left:0;top:0;width:40mm;box-sizing:border-box;padding:1.5mm;display:flex;direction:rtl;align-items:center;gap:1.2mm}
+.lb-logo{flex:0 0 21mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.lg-name{font:900 15pt/1.05 'Cairo','Segoe UI',Tahoma,Arial,sans-serif;color:#000}
+.lg-line{width:13mm;height:0;border-top:0.35mm solid #000;margin:0.8mm 0}
+.lg-sub{font:700 4.8pt/1.25 'Cairo','Segoe UI',Tahoma,Arial,sans-serif;color:#000}
 .lg-img{max-width:20mm;max-height:16mm;object-fit:contain}
-.lb-data{flex:0 0 14mm;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;direction:ltr}
+.lb-data{flex:0 0 15mm;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;direction:ltr}
 .lb-qr svg{display:block;width:100%;height:100%;stroke:none}
-.lb-txt{margin-top:0.6mm;text-align:left;font:700 5.6pt/2.25mm Arial,'Segoe UI',Tahoma,sans-serif;color:#000;white-space:nowrap}
-.lb-sn{font:700 4.4pt/1.8mm Arial,sans-serif;word-break:break-all;white-space:normal}
+.lb-txt{margin-top:0.7mm;text-align:left;font:900 7pt/2.6mm 'Roboto Mono',Arial,'Segoe UI',Tahoma,sans-serif;color:#000;white-space:nowrap}
+.lb-sn{font:900 5.2pt/2mm Arial,sans-serif;word-break:break-all;white-space:normal}
 
 #preview{position:fixed;inset:0;z-index:35;background:#d4d4d4;overflow:auto}
 #preview .pbar{position:sticky;top:0;z-index:2;background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 8px}
@@ -182,8 +183,8 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
 
 <header class="appbar">
   <div class="brand">
-    <div class="logo"><svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 18M15 3l-3 18"/></svg></div>
-    <div><b>السنيورة</b><small id="subtitle">إدارة المشغولات</small></div>
+    <div class="logo"><img src="logo.png" alt="الياسمينورة"></div>
+    <div><b>الياسمينورة</b><small id="subtitle">إدارة المشغولات</small></div>
   </div>
   <div class="chip gold" id="goldChip" hidden>عيار 21 <b id="goldVal">—</b></div>
   <button class="icon-btn" id="gear" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -206,7 +207,7 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
         <label class="field"><span>ارتفاع الليبل (مم)</span><select id="c_lh"><option value="22">22</option><option value="26">26</option></select></label>
         <label class="field"><span>حجم الـ QR (مم)</span><select id="c_qr"><option value="10">10</option><option value="9">9</option><option value="11">11</option></select></label>
       </div>
-      <label class="field" style="margin-top:10px"><span>الشعار</span><select id="c_logo"><option value="text">نص (السنورة + السطر الصغير)</option><option value="image">صورة logo.png</option></select></label>
+      <label class="field" style="margin-top:10px"><span>الشعار</span><select id="c_logo"><option value="text">نص (الياسمينورة + السطر الصغير)</option><option value="image">صورة logo.png</option></select></label>
       <label class="check" style="margin-top:10px"><input type="checkbox" id="c_sn"><span>اطبع السيريال تحت الكود على الليبل</span></label>
     </details>
     <button class="btn" id="c_save" style="margin-top:14px">حفظ والاتصال</button>
@@ -214,7 +215,7 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
   </div>
   <div class="card" id="installCard" hidden>
     <h3>تثبيت التطبيق</h3>
-    <p class="muted" style="margin:0 0 10px">ثبّت السنيورة على شاشة الموبايل ليعمل كتطبيق كامل.</p>
+    <p class="muted" style="margin:0 0 10px">ثبّت الياسمينورة على شاشة الموبايل ليعمل كتطبيق كامل.</p>
     <button class="btn gold" id="installBtn">تثبيت</button>
   </div>
 </section>
@@ -459,7 +460,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 const fmt = n => Number(n || 0).toLocaleString('en-US', {maximumFractionDigits: 2});
 const wstr = w => String(parseFloat(Number(w || 0).toFixed(2)));
 
-const DEFAULT_CFG = {url:'', key:'', re:'', brand:'السنيورة', sub:'للمصوغات والمجوهرات', labelH:26, qrMm:10, logoMode:'text', showSerial:false, brandEn:'SENIORA'};
+const DEFAULT_CFG = {url:'', key:'', re:'', brand:'الياسمينورة', sub:'مجوهرات ومصوغات', labelH:26, qrMm:10, logoMode:'text', showSerial:true, brandEn:'ALYASMINOURA'};
 let cfg = Object.assign({}, DEFAULT_CFG);
 try { cfg = Object.assign({}, DEFAULT_CFG, JSON.parse(localStorage.getItem('sn_cfg') || '{}')); } catch (e) {}
 let meta = null, cur = null, sessionCount = 0, deferredInstall = null, busyCount = 0;
@@ -964,15 +965,6 @@ $('#p_refresh').addEventListener('click', () => loadPrintData(true));
 function selectedItems() { return printItems.filter(i => selectedPrint.has(String(i.serial))); }
 
 /* ====================== ZPL — الطباعة المباشرة على ZD220t ====================== */
-/*
-  الستيكر الفعلي: 84×38 مم (84mm عبر رأس الطباعة، 38mm اتجاه التغذية)
-  - 2 Tag في الستيكر:
-      Tag 1: تحت يسار — rect 144×184 dots عند (8, 112)
-      Tag 2: فوق يمين — معكوس 180° — rect 144×184 dots عند (500, 16)
-  - كل Tag مقسوم 14+14:
-      النصف العلوي: SENIORA + Secret Code
-      النصف السفلي: QR (شمال) + Serial (يمين، سطرين)
-*/
 function splitSerialZPL(s) {
   s = String(s || '').trim();
   if (s.length <= 8) return [s, ''];
@@ -982,7 +974,7 @@ function splitSerialZPL(s) {
 
 function generateLabelZPL(items, opts) {
   opts = opts || {};
-  const brand = opts.brandText || cfg.brandEn || 'SENIORA';
+  const brand = opts.brandText || cfg.brandEn || 'ALYASMINOURA';
 
   function tag(p, ox, oy) {
     const r = [];
@@ -995,29 +987,27 @@ function generateLabelZPL(items, opts) {
     // النصف العلوي: لوجو + كود سري
     if (LOGO_HEX) r.push(`^FO${16+ox},${116+oy}${LOGO_HEX.replace(',,', ',')}^FS`);
     else center(132, 18, brand);
-    if (secret) center(172, 16, secret);
+    if (secret) center(172, 18, secret);
 
-    // النصف السفلي: QR يمين والسيريال شمال، بدون خطوط
-    // السيريال فقط. النسخة 1 (21×21) تكفي 20 حرف كبير/أرقام/شرطة بتصحيح M
+    // النصف السفلي: QR يمين والسيريال شمال، مع خطوط أكبر للسيريال
     const compact = serial.length <= 20 && /^[0-9A-Z $%*+\-.\/:]+$/.test(serial);
-    const mag = compact ? 4 : 3;                  // 4 = المربع 0.5 مم
-    const size = (compact ? 21 : 25) * mag;
-    const x = 64;                                 // يمين التاج، وبينه وبين السيريال 8 نقاط
-    const y = 208 - 10;                           // ^BQ بينزّل الكود 10 نقاط
+    const mag = compact ? 4 : 3;
+    const x = 64;
+    const y = 208 - 10;
     const data = compact ? `MM,A${serial}` : `MA,${serial}`;
     r.push(`^FO${x+ox},${y+oy}^BQN,2,${mag}^FD${data}^FS`);
 
-    // السيريال شمال: SN- ثم التاريخ ثم الوقت
+    // السيريال شمال: خط أكبر 22,20
     const m = /^(SN-)(\d{6})(.*)$/.exec(serial);
     const lines = m ? [m[1], m[2]].concat(m[3].match(/.{1,6}/g) || []) : (serial.match(/.{1,6}/g) || []);
-    const top = 250 - Math.floor(lines.length * 20 / 2);  // متوسّط رأسياً مع الـ QR
-    lines.forEach((t, n) => r.push(`^A0N,16,14^FO${8+ox},${top+n*20+oy}^FB48,1,0,C^FD${t}^FS`));
+    const top = 248 - Math.floor(lines.length * 22 / 2);
+    lines.forEach((t, n) => r.push(`^A0N,22,20^FO${8+ox},${top+n*22+oy}^FB48,1,0,C^FD${t}^FS`));
     return r;
   }
 
   const z = ['^XA', '^MNY', `^PW${LABEL_PW}`, `^LL${LABEL_LL}`, '^LH0,0', '^CI28', '^PR3', '^MD15', '^SD20', '^FWN'];
   for (let i = 0; i < items.length; i += 2) {
-    if (i) z.push('^XZ', '^XA');                  // ستيكر جديد لكل قطعتين
+    if (i) z.push('^XZ', '^XA');
     z.push(...tag(items[i], 0, 0));
     z.push(...tag(items[i + 1] || items[i], 492, -96));
   }
@@ -1031,11 +1021,11 @@ async function printSerials(serials) {
     const set = new Set(serials.map(String));
     const items = printItems.filter(i => set.has(String(i.serial)));
     if (!items.length) throw new Error('القطعة غير موجودة في بيانات الطباعة');
-    showLabelZPL(items); // ZPL مباشر
+    showLabelZPL(items);
   });
 }
 
-/* Zebra CSS override (احتياطي لطباعة Zebra من المتصفح) */
+/* Zebra CSS override */
 function removeZebraStyle() {
   const s = document.getElementById('zebraPrintStyle');
   if (s) s.remove();
