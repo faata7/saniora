@@ -131,37 +131,6 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
 .p-item-date{font-size:11px;color:var(--mute);white-space:nowrap}
 </style>
 
-<style id="labelStyle">
-.label{position:relative;width:70mm;flex:0 0 auto;direction:ltr;background:#fff;color:#000;box-sizing:border-box;overflow:hidden}
-.label .cut{position:absolute;left:0;top:0;width:70mm;overflow:visible;pointer-events:none;stroke:#9a9a9a}
-.lb-body{position:absolute;left:0;top:0;width:40mm;box-sizing:border-box;padding:1.5mm;display:flex;direction:rtl;align-items:center;gap:1.2mm}
-.lb-logo{flex:0 0 21mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.lg-name{font:900 14pt/1.05 'Cairo','Segoe UI',Tahoma,Arial,sans-serif;color:#000}
-.lg-line{width:13mm;height:0;border-top:0.35mm solid #000;margin:0.8mm 0}
-.lg-sub{font:700 4.6pt/1.25 'Cairo','Segoe UI',Tahoma,Arial,sans-serif;color:#000}
-.lg-img{max-width:18mm;max-height:7.5mm;object-fit:contain}
-.lb-data{flex:0 0 15mm;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;direction:ltr;padding-right:1mm}
-.lb-qr svg{display:block;width:100%;height:100%;stroke:none}
-.lb-txt{margin-top:0.7mm;text-align:left;font:900 7pt/2.6mm 'Roboto Mono',Arial,'Segoe UI',Tahoma,sans-serif;color:#000;white-space:nowrap}
-.lb-sn{font:900 5.2pt/2mm Arial,sans-serif;word-break:break-all;white-space:normal}
-#preview{position:fixed;inset:0;z-index:35;background:#d4d4d4;overflow:auto}
-#preview .pbar{position:sticky;top:0;z-index:2;background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 8px}
-#preview .pbar b{flex:1 1 100%;font-size:14px}
-#preview .pbar .btn{width:auto;flex:1 1 auto;padding:9px 12px;font-size:13.5px}
-#labelsRoot{padding:8px;transform-origin:top center}
-.page{direction:ltr;width:190mm;height:276mm;margin:10px auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);display:flex;flex-wrap:wrap;gap:5mm;justify-content:center;align-content:flex-start;overflow:hidden;box-sizing:border-box}
-@page{size:A4;margin:10mm}
-@media print{
-  html,body{background:#fff!important;margin:0!important;padding:0!important}
-  body>*:not(#preview){display:none!important}
-  #preview{position:static!important;display:block!important;overflow:visible!important;background:#fff!important;height:auto!important}
-  #preview .pbar{display:none!important}
-  #labelsRoot{padding:0!important;zoom:1!important;transform:none!important}
-  .page{box-shadow:none!important;margin:0 auto!important;break-after:page;page-break-after:always}
-  .page:last-child{break-after:auto;page-break-after:auto}
-  .label{break-inside:avoid;page-break-inside:avoid}
-}
-</style>
 </head>
 <body>
 
@@ -182,18 +151,6 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
     <label class="field"><span>رابط الـ API (ينتهي بـ /exec)</span><input id="c_url" placeholder="https://script.google.com/macros/s/.../exec" inputmode="url" autocapitalize="off"></label>
     <label class="field" style="margin-top:10px"><span>المفتاح السري</span><input id="c_key" autocapitalize="off" autocomplete="off"></label>
     <label class="field" style="margin-top:10px"><span>قاعدة استخراج الرقم من الـ QR (اختياري)</span><input id="c_re" placeholder="مثال: sn=([A-Z0-9]+)" autocapitalize="off"></label>
-    <details style="margin-top:14px"><summary>إعدادات الليبل</summary>
-      <div class="two" style="margin-top:10px">
-        <label class="field"><span>اسم المحل على الليبل</span><input id="c_brand"></label>
-        <label class="field"><span>السطر الصغير</span><input id="c_sub"></label>
-      </div>
-      <div class="two" style="margin-top:10px">
-        <label class="field"><span>ارتفاع الليبل (مم)</span><select id="c_lh"><option value="22">22</option><option value="26">26</option></select></label>
-        <label class="field"><span>حجم الـ QR (مم)</span><select id="c_qr"><option value="10">10</option><option value="9">9</option><option value="11">11</option></select></label>
-      </div>
-      <label class="field" style="margin-top:10px"><span>الشعار</span><select id="c_logo"><option value="text">نص (السنيورة + السطر الصغير)</option><option value="image">صورة logo.png</option></select></label>
-      <label class="check" style="margin-top:10px"><input type="checkbox" id="c_sn" checked><span>اطبع السيريال تحت الكود على الليبل</span></label>
-    </details>
     <button class="btn" id="c_save" style="margin-top:14px">حفظ والاتصال</button>
     <div id="c_msg" class="muted" style="margin-top:8px"></div>
   </div>
@@ -346,12 +303,7 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
       </div>
       <div id="p_count" class="muted" style="margin:10px 2px 0"></div>
       <div id="p_list" style="max-height:280px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:4px 10px;margin-top:8px">جاري التحميل...</div>
-      <button class="btn gold" id="p_generate" style="margin-top:12px">👁️ توليد الليبلات (معاينة)</button>
-      <button class="btn" id="p_print_zpl" type="button" style="margin-top:8px;background:#1a1a1a">📋 ZPL للإرسال (Zebra ZD220t)</button>
-      <div class="two" style="margin-top:8px">
-        <button class="btn ghost" id="p_print_a4" type="button">📄 طباعة / حفظ PDF</button>
-        <button class="btn" id="p_print_zebra" type="button" style="background:#2a2a2a">🦓 Zebra (A4)</button>
-      </div>
+      <button class="btn gold" id="p_print" type="button" style="margin-top:12px">🦓 طباعة على الزيبرا</button>
       <div class="two">
         <button class="btn soft" id="p_refresh" type="button">🔄 تحديث</button>
         <button class="btn soft" id="p_library" type="button">🏷️ حروف البنود</button>
@@ -390,52 +342,11 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
   </div>
 </div>
 
-<div id="preview" hidden>
-  <div class="pbar">
-    <b id="pv_title"></b>
-    <button class="btn gold" id="pv_zpl" type="button">📋 ZPL</button>
-    <button class="btn gold" id="pv_a4" type="button">PDF / A4</button>
-    <button class="btn soft" id="pv_close" type="button">إغلاق</button>
-  </div>
-  <div id="labelsRoot"></div>
-</div>
-
 <div id="sheetBg" class="sheet-bg" hidden><div class="sheet" id="sheet"></div></div>
 <div id="busy" hidden><div class="spin"></div></div>
 <div id="toast" hidden></div>
 
 <script>
-/* ============ مولّد QR مدمج (Offline) ============ */
-(function (root) {
-  'use strict';
-  var ECC_PER_BLOCK = {L:[-1,7,10,15,20,26,18,20,24,30,18],M:[-1,10,16,26,18,24,16,18,22,22,26],Q:[-1,13,22,18,26,18,24,18,22,20,24],H:[-1,17,28,22,16,22,28,26,26,24,28]};
-  var NUM_BLOCKS = {L:[-1,1,1,1,1,1,2,2,2,2,4],M:[-1,1,1,1,2,2,4,4,4,5,5],Q:[-1,1,1,2,2,4,4,6,6,8,8],H:[-1,1,1,2,4,4,4,5,6,8,8]};
-  var FORMAT_BITS = {L:1,M:0,Q:3,H:2}, MAX_VERSION = 10;
-  function getBit(x,i){return ((x>>>i)&1)!==0;}
-  function numRawDataModules(ver){var r=(16*ver+128)*ver+64;if(ver>=2){var na=Math.floor(ver/7)+2;r-=(25*na-10)*na-55;if(ver>=7)r-=36;}return r;}
-  function numDataCodewords(ver,ecl){return Math.floor(numRawDataModules(ver)/8)-ECC_PER_BLOCK[ecl][ver]*NUM_BLOCKS[ecl][ver];}
-  function rsMultiply(x,y){var z=0;for(var i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x;}return z;}
-  function rsDivisor(degree){var result=[],root=1;for(var i=0;i<degree-1;i++)result.push(0);result.push(1);for(var i2=0;i2<degree;i2++){for(var j=0;j<result.length;j++){result[j]=rsMultiply(result[j],root);if(j+1<result.length)result[j]^=result[j+1];}root=rsMultiply(root,0x02);}return result;}
-  function rsRemainder(data,divisor){var result=divisor.map(function(){return 0;});data.forEach(function(b){var factor=b^result.shift();result.push(0);divisor.forEach(function(coef,i){result[i]^=rsMultiply(coef,factor);});});return result;}
-  function utf8Bytes(text){var s=unescape(encodeURIComponent(text)),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;}
-  function buildCodewords(bytes,ecl){var ver,bits=[];function append(val,len){for(var i=len-1;i>=0;i--)bits.push((val>>>i)&1);}for(ver=1;ver<=MAX_VERSION;ver++){var ccBits=ver<=9?8:16,need=4+ccBits+bytes.length*8;if(need<=numDataCodewords(ver,ecl)*8)break;}if(ver>MAX_VERSION)throw new Error('QR data too long');append(0x4,4);append(bytes.length,ver<=9?8:16);bytes.forEach(function(b){append(b,8);});var cap=numDataCodewords(ver,ecl)*8;append(0,Math.min(4,cap-bits.length));append(0,(8-bits.length%8)%8);for(var pad=0xEC;bits.length<cap;pad^=0xEC^0x11)append(pad,8);var data=[];for(var i=0;i<bits.length;i+=8){var v=0;for(var k=0;k<8;k++)v=(v<<1)|bits[i+k];data.push(v);}return {ver:ver,data:data};}
-  function addEccAndInterleave(data,ver,ecl){var numBlocks=NUM_BLOCKS[ecl][ver],blockEccLen=ECC_PER_BLOCK[ecl][ver],rawCodewords=Math.floor(numRawDataModules(ver)/8),numShort=numBlocks-rawCodewords%numBlocks,shortLen=Math.floor(rawCodewords/numBlocks),blocks=[],div=rsDivisor(blockEccLen);for(var i=0,k=0;i<numBlocks;i++){var dat=data.slice(k,k+shortLen-blockEccLen+(i<numShort?0:1));k+=dat.length;var ecc=rsRemainder(dat,div);if(i<numShort)dat.push(0);blocks.push(dat.concat(ecc));}var result=[];for(var c=0;c<blocks[0].length;c++)for(var j=0;j<blocks.length;j++)if(c!==shortLen-blockEccLen||j>=numShort)result.push(blocks[j][c]);return result;}
-  function Matrix(ver,ecl){this.ver=ver;this.ecl=ecl;this.size=ver*4+17;this.m=[];this.fn=[];for(var y=0;y<this.size;y++){var r=[],f=[];for(var x=0;x<this.size;x++){r.push(false);f.push(false);}this.m.push(r);this.fn.push(f);}}
-  Matrix.prototype.setFn=function(x,y,dark){this.m[y][x]=dark;this.fn[y][x]=true;};
-  Matrix.prototype.drawFunctionPatterns=function(){var size=this.size,i;for(i=0;i<size;i++){this.setFn(6,i,i%2===0);this.setFn(i,6,i%2===0);}this.drawFinder(3,3);this.drawFinder(size-4,3);this.drawFinder(3,size-4);var pos=this.alignPositions(),n=pos.length;for(i=0;i<n;i++)for(var j=0;j<n;j++)if(!((i===0&&j===0)||(i===0&&j===n-1)||(i===n-1&&j===0)))this.drawAlign(pos[i],pos[j]);this.drawFormat(0);this.drawVersion();};
-  Matrix.prototype.alignPositions=function(){var ver=this.ver;if(ver===1)return [];var n=Math.floor(ver/7)+2,step=Math.ceil((ver*4+4)/(n*2-2))*2,res=[6];for(var pos=this.size-7;res.length<n;pos-=step)res.splice(1,0,pos);return res;};
-  Matrix.prototype.drawFinder=function(cx,cy){for(var dy=-4;dy<=4;dy++)for(var dx=-4;dx<=4;dx++){var dist=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy;if(x>=0&&x<this.size&&y>=0&&y<this.size)this.setFn(x,y,dist!==2&&dist!==4);}};
-  Matrix.prototype.drawAlign=function(cx,cy){for(var dy=-2;dy<=2;dy++)for(var dx=-2;dx<=2;dx++)this.setFn(cx+dx,cy+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);};
-  Matrix.prototype.drawFormat=function(mask){var data=(FORMAT_BITS[this.ecl]<<3)|mask,rem=data,i;for(i=0;i<10;i++)rem=(rem<<1)^((rem>>>9)*0x537);var bits=((data<<10)|rem)^0x5412,size=this.size;for(i=0;i<=5;i++)this.setFn(8,i,getBit(bits,i));this.setFn(8,7,getBit(bits,6));this.setFn(8,8,getBit(bits,7));this.setFn(7,8,getBit(bits,8));for(i=9;i<15;i++)this.setFn(14-i,8,getBit(bits,i));for(i=0;i<8;i++)this.setFn(size-1-i,8,getBit(bits,i));for(i=8;i<15;i++)this.setFn(8,size-15+i,getBit(bits,i));this.setFn(8,size-8,true);};
-  Matrix.prototype.drawVersion=function(){if(this.ver<7)return;var rem=this.ver,i;for(i=0;i<12;i++)rem=(rem<<1)^((rem>>>11)*0x1F25);var bits=(this.ver<<12)|rem;for(i=0;i<18;i++){var bit=getBit(bits,i),a=this.size-11+i%3,b=Math.floor(i/3);this.setFn(a,b,bit);this.setFn(b,a,bit);}};
-  Matrix.prototype.drawCodewords=function(data){var size=this.size,i=0;for(var right=size-1;right>=1;right-=2){if(right===6)right=5;for(var vert=0;vert<size;vert++)for(var j=0;j<2;j++){var x=right-j,upward=((right+1)&2)===0,y=upward?size-1-vert:vert;if(!this.fn[y][x]&&i<data.length*8){this.m[y][x]=getBit(data[i>>>3],7-(i&7));i++;}}}};
-  Matrix.prototype.applyMask=function(mask){for(var y=0;y<this.size;y++)for(var x=0;x<this.size;x++){var inv;switch(mask){case 0:inv=(x+y)%2===0;break;case 1:inv=y%2===0;break;case 2:inv=x%3===0;break;case 3:inv=(x+y)%3===0;break;case 4:inv=(Math.floor(x/3)+Math.floor(y/2))%2===0;break;case 5:inv=x*y%2+x*y%3===0;break;case 6:inv=(x*y%2+x*y%3)%2===0;break;default:inv=((x+y)%2+x*y%3)%2===0;}if(!this.fn[y][x]&&inv)this.m[y][x]=!this.m[y][x];}};
-  Matrix.prototype.penalty=function(){var size=this.size,m=this.m,score=0,x,y,k;function lineScore(line){var s=0,run=1;for(var i=1;i<=line.length;i++){if(i<line.length&&line[i]===line[i-1])run++;else{if(run>=5)s+=3+(run-5);run=1;}}var str=line.map(function(b){return b?'1':'0';}).join(''),p1='10111010000',p2='00001011101',idx=-1;while((idx=str.indexOf(p1,idx+1))!==-1)s+=40;idx=-1;while((idx=str.indexOf(p2,idx+1))!==-1)s+=40;return s;}for(y=0;y<size;y++)score+=lineScore(m[y]);for(x=0;x<size;x++){var col=[];for(y=0;y<size;y++)col.push(m[y][x]);score+=lineScore(col);}for(y=0;y<size-1;y++)for(x=0;x<size-1;x++)if(m[y][x]===m[y][x+1]&&m[y][x]===m[y+1][x]&&m[y][x]===m[y+1][x+1])score+=3;var dark=0;for(y=0;y<size;y++)for(x=0;x<size;x++)if(m[y][x])dark++;var total=size*size;k=Math.ceil(Math.abs(dark*20-total*10)/total)-1;score+=Math.max(0,k)*10;return score;};
-  function create(text,ecl){ecl=ecl||'M';var cw=buildCodewords(utf8Bytes(String(text)),ecl),all=addEccAndInterleave(cw.data,cw.ver,ecl),mx=new Matrix(cw.ver,ecl);mx.drawFunctionPatterns();mx.drawCodewords(all);var best=0,bestScore=Infinity;for(var mask=0;mask<8;mask++){mx.applyMask(mask);mx.drawFormat(mask);var p=mx.penalty();if(p<bestScore){bestScore=p;best=mask;}mx.applyMask(mask);}mx.applyMask(best);mx.drawFormat(best);return {version:cw.ver,size:mx.size,mask:best,get:function(x,y){return mx.m[y][x];},matrix:mx.m};}
-  var api={create:create};
-  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.QRCode=api;
-})(typeof window!=='undefined'?window:this);
-
 /* ============ التطبيق ============ */
 'use strict';
 const $ = s => document.querySelector(s);
@@ -453,46 +364,11 @@ if (cfg.brand === 'الياسمينورة' || cfg.brand === 'ALYASMINOURA') {
   try { localStorage.setItem('sn_cfg', JSON.stringify(cfg)); } catch (e) {}
 }
 let meta = null, cur = null, sessionCount = 0, deferredInstall = null, busyCount = 0;
-let previewItems = [];
-let LOGO_HEX = '', LOGO_W = 0, LOGO_H = 0;
 const LABEL_PW = 696, LABEL_LL = 336;
 
-/* تحميل اللوجو بمقاس مناسب للنصف العلوي فقط (بدون نزول على الكود أو النص السفلي) */
-(async function loadLogoHex() {
-  try {
-    const img = new Image();
-    img.src = 'logo.png';
-    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
-    const c = document.createElement('canvas');
-    const maxW = 110, maxH = 46;
-    const scale = Math.min(maxW / img.width, maxH / img.height);
-    const w = Math.max(1, Math.round(img.width * scale));
-    const h = Math.max(1, Math.round(img.height * scale));
-    c.width = w; c.height = h;
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
-    ctx.drawImage(img, 0, 0, w, h);
-    const data = ctx.getImageData(0, 0, w, h).data;
-    const bytesPerRow = Math.ceil(w / 8);
-    let hex = '';
-    for (let y = 0; y < h; y++) {
-      for (let bx = 0; bx < bytesPerRow; bx++) {
-        let b = 0;
-        for (let bit = 0; bit < 8; bit++) {
-          const x = bx * 8 + bit;
-          if (x < w) {
-            const i = (y * w + x) * 4;
-            const lum = 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
-            if (lum < 150) b |= (1 << (7 - bit));
-          }
-        }
-        hex += b.toString(16).toUpperCase().padStart(2, '0');
-      }
-    }
-    LOGO_W = w; LOGO_H = h;
-    LOGO_HEX = `^GFA,${(hex.length/2)*h},${(hex.length/2)*h},${bytesPerRow},${hex}`;
-  } catch (e) { LOGO_HEX = ''; LOGO_W = 0; LOGO_H = 0; }
-})();
+/* كلمة «السنيورة مجوهرات ومصوغات» من اللوجو، جاهزة للطابعة (136×78 نقطة) */
+const WORDMARK = '^GFA,1326,1326,17,0000000000000000000000000000010000000000000000000000000000000003804000000000000000000000000000000380E0000000000000000000000000000003C0E0000000000000000000000000000003C0F0000000000000000000000000000001C070000000000000000000000000000001E078000000000000000000000000000001E07800000000000000000000000000000180780018000000000000000000000C6001C070073C000000000000000000000EE001C07007BE000000000000000000000E8001C0700FFE00000000000000000000038001C070079C00000000000000000000038001C070038000000000000000000000010001C070001000000000000000000000010000C030001000000000000000000004038000C03000200000000000000000000403C000C03000200060000000000000000803C000E03800200060000000000000000803C000E038007800300000000000000008060000E03804318030000000000000000E060000E0380E218010000000000001800C020040E0380F838010000000000201E000020080E0380FC70010000000000203F000020080601807860010000000000601E000030180601803CE0030000000000600E0000301A0601801FC002000000000070000000300C0601C01F8002000000000070000000100C0701C00F800200000000000000000010000701C107C00680000000000000000000000701C307E003801F8001800000000000000701C20CE003007FC003C00000000000000701C21C600000FFE007E00C01000000080301C218620003FFE00FF00C03001804080300C398660007F1E00FF81C0700380C1C0700C330E6000F80C01C783E0780F00C1E0600C033EC001F00401FFFFFFFFFF81E3FFE00C03FCC003E00001FFFFFFDFFFC7FFFFC00C03F88007800000FFFE7F9FFBFFFEFFC00C01F1800F0000007FFC3F0FE1FE7C3F800C01E1801E01001807F00C0101FC780C00080001803E02003C0080000000F8000000000001807C02002C0180002000000000E000000180F80200080380002000000001E000000183F00280180700006000000A00600000018FE00380101F0000400001DE0060000000FF800300203E0000500003FC0040000000FF00000000FC00607000060000800000003E00000001F80C7820000C0001000000000000000007E00FF8000010000000000000000000000FC01FF8000060000000000000000000003F810F300000C000000000000000000000FE02060000000000000000000000000003F80200000000000000000000000000000FF00600000000000000000000000000003FC0068000000000000000000000000000FF00070000000000000000000000000007E00003000000000000000000000000000E00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000003000000000000000306000000000000000300000000000000030200000000000000030000000000001A030000000000000016030000000000001A01070000000000001E0300700000000000110F00001C06000000330078003001030019180F007E0F0E02003318DC3C7C07830019181B0CE3199B06001318CE3E070CC300191819898311B30600130CDB66078CC300398FD99D0739B10300330C7B661F9CC1FFF1FF8FFFFFFF1F03FFE30FFF3FF9FFC07F807807E3F8C60F00FF800B8C1FC06100000000030000000300000018000C0000000000001E0000001E00000070007C1800000000001C00000038000000C0007000000';
+
 
 function busy(on) { busyCount = Math.max(0, busyCount + (on ? 1 : -1)); $('#busy').hidden = busyCount === 0; }
 function toast(msg, kind) { const t = $('#toast'); t.textContent = msg; t.className = kind || ''; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3600); }
@@ -625,14 +501,10 @@ $('#sheetBg').addEventListener('click', e => { if (e.target.id === 'sheetBg') cl
 
 function fillSetup() {
   $('#c_url').value = cfg.url || ''; $('#c_key').value = cfg.key || ''; $('#c_re').value = cfg.re || '';
-  $('#c_brand').value = cfg.brand; $('#c_sub').value = cfg.sub; $('#c_lh').value = String(cfg.labelH); $('#c_qr').value = String(cfg.qrMm);
-  $('#c_logo').value = cfg.logoMode; $('#c_sn').checked = !!cfg.showSerial;
 }
 $('#c_save').addEventListener('click', () => guard(async () => {
   cfg = Object.assign({}, cfg, {
-    url: $('#c_url').value.trim(), key: $('#c_key').value.trim(), re: $('#c_re').value.trim(),
-    brand: $('#c_brand').value.trim() || DEFAULT_CFG.brand, sub: $('#c_sub').value.trim(),
-    labelH: Number($('#c_lh').value) || 26, qrMm: Number($('#c_qr').value) || 10, logoMode: $('#c_logo').value, showSerial: $('#c_sn').checked
+    url: $('#c_url').value.trim(), key: $('#c_key').value.trim(), re: $('#c_re').value.trim()
   });
   localStorage.setItem('sn_cfg', JSON.stringify(cfg));
   meta = null;
@@ -899,7 +771,7 @@ function doLookup(s) {
     if (p.status === 'مباع') buttons = `<button class="btn danger" id="q_return" type="button" style="margin-top:12px">إلغاء البيع وإرجاع القطعة للمخزن 🔙</button>
       <button class="btn ghost" id="q_edit" type="button" style="margin-top:8px">تعديل بيانات القطعة ✏️</button>`;
     else buttons = `<button class="btn gold" id="q_sell" type="button" style="margin-top:12px">بيع هذه القطعة</button>
-      <div class="two"><button class="btn ghost" id="q_edit" type="button">تعديل ✏️</button><button class="btn ghost" id="q_print" type="button">ZPL للطباعة 🖨️</button></div>
+      <div class="two"><button class="btn ghost" id="q_edit" type="button">تعديل ✏️</button><button class="btn ghost" id="q_print" type="button">طباعة 🖨️</button></div>
       <button class="btn danger" id="q_del" type="button" style="margin-top:8px">إزالة الـ QR / حذف 🗑️</button>`;
     c.innerHTML = `<div class="piece">${pieceCard(p, extra)}</div>${buttons}`;
     if ($('#q_sell')) $('#q_sell').addEventListener('click', () => { enter('sell'); $('#s_serial').value = p.serial; loadSale(p.serial, false); });
@@ -993,99 +865,54 @@ $('#p_refresh').addEventListener('click', () => loadPrintData(true));
 
 function selectedItems() { return printItems.filter(i => selectedPrint.has(String(i.serial))); }
 
-/* ====================== المعاينة وتوليد الليبل ====================== */
-function qrSvg(text, mm) {
-  const q = QRCode.create(String(text || ''), 'M');
-  const n = q.size, quiet = 2, total = n + quiet * 2;
-  let rects = '';
-  for (let y = 0; y < n; y++)
-    for (let x = 0; x < n; x++)
-      if (q.get(x, y)) rects += `<rect x="${x + quiet}" y="${y + quiet}" width="1" height="1"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${mm}mm" height="${mm}mm" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><g fill="#000">${rects}</g></svg>`;
+/* ====================== الإرسال المباشر للطابعة ====================== */
+// أندرويد: كابل USB (OTG) — كمبيوتر: برنامج Zebra Browser Print
+async function sendUsb(zpl) {
+  const known = await navigator.usb.getDevices();
+  const d = known.find(x => x.vendorId === 0x0A5F) || await navigator.usb.requestDevice({filters: [{vendorId: 0x0A5F}]});
+  await d.open();
+  try {
+    if (!d.configuration) await d.selectConfiguration(1);
+    const itf = d.configuration.interfaces.find(i => i.alternate.endpoints.some(e => e.direction === 'out'));
+    await d.claimInterface(itf.interfaceNumber);
+    const ep = itf.alternate.endpoints.find(e => e.direction === 'out').endpointNumber;
+    const r = await d.transferOut(ep, new TextEncoder().encode(zpl));
+    if (r.status !== 'ok') throw new Error('الطابعة لم تستقبل البيانات');
+  } finally { await d.close(); }
 }
-
-function labelHtml(p, H) {
-  const qrMm = Number(cfg.qrMm) || 10;
-  const data = String(p.serial || '');
-  const brand = cfg.brand || 'السنيورة';
-  const sub = cfg.sub || 'مجوهرات ومصوغات';
-  const logoHtml = cfg.logoMode === 'image'
-    ? `<img class="lg-img" src="logo.png" alt="">`
-    : `<div class="lg-name">${esc(brand)}</div><div class="lg-line"></div><div class="lg-sub">${esc(sub)}</div>`;
-  const codeText = p.secretCode ? esc(p.secretCode) : '';
-  const snText = esc(data);
-  return `<div class="label" style="height:${H}mm">
-    <div class="lb-body" style="height:${H}mm">
-      <div class="lb-logo">${logoHtml}</div>
-      <div class="lb-data">
-        <div class="lb-qr" style="width:${qrMm}mm;height:${qrMm}mm">${qrSvg(data, qrMm)}</div>
-        ${codeText ? `<div class="lb-txt">${codeText}</div>` : ''}
-        ${cfg.showSerial ? `<div class="lb-sn">${snText}</div>` : ''}
-      </div>
-    </div>
-  </div>`;
-}
-
-function a4Pages(items) {
-  const H = Number(cfg.labelH) || 26;
-  const perRow = 2, rowH = H + 5, pageH = 276;
-  const perPage = perRow * Math.floor((pageH + 5) / rowH);
-  let html = '', pages = 0;
-  for (let i = 0; i < items.length; i += perPage) {
-    pages++;
-    const chunk = items.slice(i, i + perPage);
-    html += `<div class="page">` + chunk.map(p => labelHtml(p, H)).join('') + `</div>`;
+async function sendBrowserPrint(zpl) {
+  for (const base of ['http://127.0.0.1:9100/', 'https://localhost:9101/']) {
+    let dev;
+    try { dev = JSON.parse(await (await fetch(base + 'default?type=printer')).text()); } catch (e) { continue; }
+    const r = await fetch(base + 'write', {method: 'POST', body: JSON.stringify({device: dev, data: zpl})});
+    if (!r.ok) throw new Error('Browser Print رفض أمر الطباعة');
+    return;
   }
-  return {html, pages};
+  throw new Error('لم أجد طابعة — تأكد أن Zebra Browser Print شغال والطابعة هي الافتراضية فيه');
 }
 
-function fitPreview() {
-  const root = $('#labelsRoot');
-  const vw = window.innerWidth - 16;
-  const pageW = 190 * 3.7795;
-  const zoom = Math.min(1, vw / pageW);
-  root.style.zoom = zoom;
-}
-
-function showLabelPreview(items) {
+async function showLabelZPL(items) {
   if (!items || !items.length) { toast('حدّد قطعة واحدة على الأقل', 'bad'); return; }
-  previewItems = items;
-  const p = a4Pages(items);
-  $('#pv_title').textContent = 'معاينة ' + items.length + ' ليبل (' + p.pages + ' صفحة)';
-  $('#labelsRoot').innerHTML = p.html;
-  $('#preview').hidden = false;
-  fitPreview();
-}
-
-function showLabelZPL(items) {
-  if (!items || !items.length) { toast('حدّد قطعة واحدة على الأقل', 'bad'); return; }
-  previewItems = items;
   const zpl = generateLabelZPL(items);
-  openSheet(`<h3>📋 ZPL جاهز للإرسال</h3>
-    <p class="muted" style="margin:0 0 8px;font-size:13px">انسخ الأوامر وأرسلها لطابعة Zebra ZD220t.</p>
-    <textarea id="zpl_out" readonly style="width:100%;height:220px;direction:ltr;font:12px/1.4 monospace;border:1px solid var(--line);border-radius:10px;padding:10px">${esc(zpl)}</textarea>
-    <div class="two" style="margin-top:10px">
-      <button class="btn soft" id="zpl_copy" type="button">📋 نسخ ZPL</button>
-      <button class="btn gold" id="zpl_close" type="button">إغلاق</button>
-    </div>`);
-  $('#zpl_close').addEventListener('click', closeSheet);
-  $('#zpl_copy').addEventListener('click', () => {
-    const ta = $('#zpl_out'); ta.select();
-    if (navigator.clipboard) navigator.clipboard.writeText(zpl).then(() => toast('تم نسخ ZPL', 'ok'));
-    else { document.execCommand('copy'); toast('تم نسخ ZPL', 'ok'); }
-  });
-}
-
-function printA4(items) {
-  if (!items.length) { toast('لا توجد ليبلات', 'bad'); return; }
-  showLabelPreview(items);
-  setTimeout(() => window.print(), 120);
+  try {
+    if (/Android/i.test(navigator.userAgent) && navigator.usb) await sendUsb(zpl);
+    else await sendBrowserPrint(zpl);
+    toast('تم الإرسال للطابعة (' + items.length + ' ليبل)', 'ok');
+  } catch (e) {
+    openSheet(`<h3>تعذرت الطباعة</h3>
+      <div class="alert bad" style="margin-bottom:10px">${esc(friendly(e))}</div>
+      <button class="btn gold" id="zp_retry" type="button">🦓 حاول مرة أخرى</button>
+      <button class="btn soft" id="zp_copy" type="button">📋 نسخ ZPL (طريقة يدوية)</button>
+      <button class="btn ghost" id="zp_close" type="button">إغلاق</button>`);
+    $('#zp_retry').addEventListener('click', () => { closeSheet(); showLabelZPL(items); });
+    $('#zp_copy').addEventListener('click', () => navigator.clipboard.writeText(zpl).then(() => toast('تم النسخ', 'ok'), () => toast('تعذر النسخ', 'bad')));
+    $('#zp_close').addEventListener('click', closeSheet);
+  }
 }
 
 /* ====================== ZPL ====================== */
 function generateLabelZPL(items, opts) {
   opts = opts || {};
-  const brand = opts.brandText || cfg.brandEn || 'SENIORA';
 
   function tag(p, ox, oy) {
     const r = [];
@@ -1095,14 +922,9 @@ function generateLabelZPL(items, opts) {
     const center = (y, size, text) =>
       r.push(`^CF0,${size}`, `^FO${8+ox},${y+oy}^FB144,1,0,C^FD${esc(text)}^FS`);
 
-    // النصف العلوي: اللوجو صغير في الأعلى + الكود السري تحته بدون تداخل
-    if (LOGO_HEX) {
-      const lx = 8 + Math.floor((144 - LOGO_W) / 2);
-      r.push(`^FO${lx+ox},${116+oy}${LOGO_HEX}^FS`);
-    } else {
-      center(128, 18, brand);
-    }
-    if (secret) center(170, 16, secret);
+    // النصف العلوي: اسم المحل بخط اللوجو + الكود السري تحته
+    r.push(`^FO${12+ox},${104+oy}${WORDMARK}^FS`);
+    if (secret) center(186, 16, secret);
 
     // النصف السفلي: QR والسيريال متحركين لليمين +10 نقاط
     const compact = serial.length <= 20 && /^[0-9A-Z $%*+\-.\/:]+$/.test(serial);
@@ -1115,8 +937,12 @@ function generateLabelZPL(items, opts) {
     // السيريال شمال الـ QR، متحرك يمين لـ x=18 مع الحفاظ على الخط الواضح
     const m = /^(SN-)(\d{6})(.*)$/.exec(serial);
     const lines = m ? [m[1], m[2]].concat(m[3].match(/.{1,6}/g) || []) : (serial.match(/.{1,6}/g) || []);
-    const top = 246 - Math.floor(lines.length * 18 / 2);
-    lines.forEach((t, n) => r.push(`^A0N,16,14^FO${18+ox},${top+n*18+oy}^FB46,1,0,C^FD${esc(t)}^FS`));
+    // تحت السيريال: الوزن ثم العيار
+    if (Number(p.weight) > 0) { const w = wstr(p.weight); lines.push(w.length > 5 ? w : w + 'g'); }
+    if (p.karat) lines.push('K' + p.karat);
+    const step = Math.min(17, Math.floor(90 / lines.length));
+    const top = 250 - Math.floor(lines.length * step / 2);
+    lines.forEach((t, n) => r.push(`^A0N,${Math.min(16, step)},14^FO${18+ox},${top+n*step+oy}^FB50,1,0,C^FD${esc(t)}^FS`));
     return r;
   }
 
@@ -1140,74 +966,7 @@ async function printSerials(serials) {
   });
 }
 
-function removeZebraStyle() {
-  const s = document.getElementById('zebraPrintStyle');
-  if (s) s.remove();
-}
-function applyZebraStyle() {
-  removeZebraStyle();
-  const H = Number(cfg.labelH) || 26;
-  const style = document.createElement('style');
-  style.id = 'zebraPrintStyle';
-  style.textContent = `
-    @media print {
-      @page { size: 70mm ${H}mm; margin: 0; }
-      html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; width: 70mm !important; }
-      body > *:not(#preview) { display: none !important; }
-      #preview { position: static !important; display: block !important; overflow: visible !important; background: #fff !important; height: auto !important; width: 70mm !important; }
-      #preview .pbar { display: none !important; }
-      #labelsRoot { padding: 0 !important; zoom: 1 !important; transform: none !important; width: 70mm !important; }
-      .page { display: block !important; width: 70mm !important; height: auto !important; margin: 0 !important; padding: 0 !important; gap: 0 !important; box-shadow: none !important; overflow: visible !important; page-break-after: auto !important; break-after: auto !important; }
-      .label { page-break-after: always !important; break-after: always !important; page-break-inside: avoid !important; break-inside: avoid !important; margin: 0 !important; }
-      .label:last-child { page-break-after: auto !important; break-after: auto !important; }
-      .label .cut { display: none !important; }
-    }
-  `;
-  document.head.appendChild(style);
-  const cleanup = () => { removeZebraStyle(); window.removeEventListener('afterprint', cleanup); };
-  window.addEventListener('afterprint', cleanup);
-  setTimeout(cleanup, 30000);
-}
-function printZebra(items) {
-  if (!items.length) { toast('لا توجد ليبلات', 'bad'); return; }
-  if (typeof QRCode === 'undefined') { toast('مولّد الـ QR غير متاح', 'bad'); return; }
-  previewItems = items;
-  const p = a4Pages(items);
-  $('#labelsRoot').innerHTML = p.html;
-  $('#preview').hidden = false;
-  fitPreview();
-  applyZebraStyle();
-  setTimeout(() => window.print(), 100);
-}
-
-/* ====================== ربط أزرار الطباعة ====================== */
-$('#p_generate').addEventListener('click', () => {
-  const items = selectedItems();
-  if (!items.length) { toast('حدّد قطعة واحدة على الأقل', 'bad'); return; }
-  showLabelPreview(items);
-});
-$('#p_print_zpl').addEventListener('click', () => {
-  const items = selectedItems();
-  if (!items.length) { toast('حدّد قطعة واحدة على الأقل', 'bad'); return; }
-  showLabelZPL(items);
-});
-$('#p_print_a4').addEventListener('click', () => {
-  const items = selectedItems();
-  if (!items.length) { toast('حدّد قطعة واحدة على الأقل', 'bad'); return; }
-  printA4(items);
-});
-$('#p_print_zebra').addEventListener('click', () => {
-  const items = selectedItems();
-  if (!items.length) { toast('حدّد قطعة واحدة على الأقل', 'bad'); return; }
-  printZebra(items);
-});
-$('#pv_close').addEventListener('click', () => { $('#preview').hidden = true; });
-$('#pv_zpl').addEventListener('click', () => { if (previewItems.length) showLabelZPL(previewItems); });
-$('#pv_a4').addEventListener('click', () => {
-  if (!previewItems.length) return;
-  removeZebraStyle();
-  setTimeout(() => window.print(), 50);
-});
+$('#p_print').addEventListener('click', () => showLabelZPL(selectedItems()));
 
 /* ====================== مكتبة حروف البنود ====================== */
 $('#p_library').addEventListener('click', () => guard(async () => {
