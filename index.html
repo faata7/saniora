@@ -944,13 +944,17 @@ function generateLabelZPL(items, opts) {
     // السيريال شمال الـ QR، متحرك يمين لـ x=18 مع الحفاظ على الخط الواضح
     const m = /^(SN-)(\d{6})(.*)$/.exec(serial);
     const lines = m ? [m[1], m[2]].concat(m[3].match(/.{1,6}/g) || []) : (serial.match(/.{1,6}/g) || []);
-    // تحت السيريال: الوزن ثم العيار
-    if (Number(p.weight) > 0) { const w = wstr(p.weight); lines.push(w.length > 5 ? w : w + 'g'); }
-    // الدبل: المقاس مكان العيار
-    if (p.size) lines.push('SZ' + p.size); else if (p.karat) lines.push('K' + p.karat);
-    const step = Math.min(17, Math.floor(90 / lines.length));
-    const top = 250 - Math.floor(lines.length * step / 2);
-    lines.forEach((t, n) => r.push(`^A0N,${Math.min(16, step)},14^FO${18+ox},${top+n*step+oy}^FB50,1,0,C^FD${esc(t)}^FS`));
+    // تحت السيريال: الوزن (بخط أكبر) ثم العيار أو مقاس الدبلة
+    const rows = lines.map(t => ({t, h: 15, w: 13}));
+    if (Number(p.weight) > 0) { const w = wstr(p.weight); rows.push({t: w.length > 4 ? w : w + 'g', h: 21, w: 17}); }
+    if (p.size) rows.push({t: 'SZ' + p.size, h: 15, w: 13}); else if (p.karat) rows.push({t: 'K' + p.karat, h: 15, w: 13});
+    const total = rows.reduce((n, x) => n + x.h + 1, 0);
+    const k = Math.min(1, 88 / total);             // لو السيريال طويل نصغّر الكل
+    let ty = 251 - Math.floor(total * k / 2);
+    rows.forEach(x => {
+      r.push(`^A0N,${Math.floor(x.h * k)},${x.w}^FO${14+ox},${ty+oy}^FB56,1,0,C^FD${esc(x.t)}^FS`);
+      ty += Math.floor((x.h + 1) * k);
+    });
     return r;
   }
 
