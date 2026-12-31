@@ -199,6 +199,7 @@ ul.clean li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justi
   <div class="card" id="r_form">
     <h3>بيانات القطعة</h3>
     <label class="field"><span>الصنف</span><select id="r_item"></select></label>
+    <label class="field" id="r_size_box" style="margin-top:10px" hidden><span>مقاس الدبلة</span><input id="r_size" inputmode="decimal"></label>
     <div class="two" style="margin-top:10px">
       <label class="field"><span>الوزن (جم)</span><input id="r_w" type="number" step="0.01" inputmode="decimal"></label>
       <label class="field"><span>مصنعية الجرام (جنيه)</span><input id="r_mk" type="number" inputmode="decimal"></label>
@@ -550,6 +551,9 @@ function toggleReceiveType() {
   $('#scanSection').hidden = t !== 'scan'; $('#newSerialSection').hidden = t !== 'new';
   $('#r_msg').hidden = true; $('#r_form').hidden = false;
 }
+const isRing = name => /^دبل[هة]/.test(String(name || '').trim());
+const sizeToggle = () => { $('#r_size_box').hidden = !isRing($('#r_item').value); };
+$('#r_item').addEventListener('change', sizeToggle);
 $$('input[name="receiveType"]').forEach(r => r.addEventListener('change', toggleReceiveType));
 function resetReceive() {
   $('#r_serial_scan').value = ''; $('#r_msg').hidden = true; $('#r_form').hidden = false;
@@ -557,7 +561,7 @@ function resetReceive() {
   $('#r_w').value = ''; $('#r_note').value = ''; $('#r_old').checked = false;
   if (rDef.item) $('#r_item').value = rDef.item;
   $('#r_mk').value = rDef.mk; $('#r_src').value = rDef.src;
-  toggleReceiveType(); rCalc();
+  $('#r_size').value = ''; sizeToggle(); toggleReceiveType(); rCalc();
 }
 function rCalc() { const w = +$('#r_w').value || 0, mk = +$('#r_mk').value || 0; $('#r_calc').innerHTML = `<div class="r"><span>إجمالي المصنعية المدفوعة</span><b>${fmt(w * mk)}</b></div>`; }
 ['#r_w', '#r_mk'].forEach(s => $(s).addEventListener('input', rCalc));
@@ -584,7 +588,8 @@ $('#r_save').addEventListener('click', () => guard(async () => {
   const serial = type === 'scan' ? $('#r_serial_scan').value.trim() : '';
   if (type === 'scan' && !serial) throw new Error('امسح الباركود أو اكتب الرقم أولاً');
   const d = {serial: serial, item: $('#r_item').value, weight: $('#r_w').value, makingPerGram: $('#r_mk').value,
-    source: $('#r_src').value.trim(), note: $('#r_note').value.trim(), alreadyInStock: $('#r_old').checked, isNewSerial: type === 'new'};
+    source: $('#r_src').value.trim(), note: $('#r_note').value.trim(), alreadyInStock: $('#r_old').checked, isNewSerial: type === 'new',
+    size: isRing($('#r_item').value) ? $('#r_size').value.trim() : ''};
   if (!d.weight) throw new Error('اكتب الوزن');
   const res = await api('receive', d);
   sessionCount++; rDef = {item: d.item, mk: d.makingPerGram, src: d.source};
@@ -611,7 +616,7 @@ function pieceCard(p, extra) {
   const badge = p.status === 'مباع' ? '<span class="badge out">مباعة</span>' : '<span class="badge in">في المخزن</span>';
   return `<div class="top"><div><h2>${esc(p.item)}</h2><small>${esc(p.serial)}</small></div>${badge}</div>
   <div class="kv"><div><small>الوزن</small><b>${fmt(p.weight)} جم</b></div><div><small>العيار</small><b>${esc(p.karat)}</b></div>
-  <div><small>مصنعية الجرام</small><b>${fmt(p.makingPerGram)}</b></div><div><small>إجمالي المصنعية</small><b>${fmt(p.makingTotal)}</b></div>${extra || ''}</div>`;
+  <div><small>مصنعية الجرام</small><b>${fmt(p.makingPerGram)}</b></div><div><small>إجمالي المصنعية</small><b>${fmt(p.makingTotal)}</b></div>${p.size ? `<div><small>المقاس</small><b>${esc(p.size)}</b></div>` : ''}${extra || ''}</div>`;
 }
 function loadSale(serial, noLabel) {
   return guard(async () => {
@@ -729,6 +734,7 @@ function openEdit(p) {
       <label class="field"><span>الوزن (جم)</span><input id="e_w" type="number" step="0.01" value="${esc(p.weight)}"></label>
       <label class="field"><span>مصنعية الجرام</span><input id="e_mk" type="number" value="${esc(p.makingPerGram)}"></label>
     </div>
+    <label class="field" style="margin-top:10px"><span>المقاس (للدبل فقط)</span><input id="e_size" inputmode="decimal" value="${esc(p.size)}"></label>
     <label class="field" style="margin-top:10px"><span>المصدر / التاجر</span><input id="e_src" list="srcList" value="${esc(p.source)}"></label>
     <label class="field" style="margin-top:10px"><span>ملاحظات</span><input id="e_note" value="${esc(p.note)}"></label>
     <label class="field" style="margin-top:10px"><span>رقم تسلسلي جديد (اختياري)</span><input id="e_serial" autocapitalize="characters" placeholder="${esc(p.serial)}"></label>
@@ -738,7 +744,7 @@ function openEdit(p) {
   $('#e_save').addEventListener('click', () => {
     const newSerial = $('#e_serial').value.trim();
     const data = {serial: p.serial, item: $('#e_item').value, weight: $('#e_w').value, makingPerGram: $('#e_mk').value,
-      source: $('#e_src').value.trim(), note: $('#e_note').value.trim(), alreadyInStock: $('#e_old').checked};
+      source: $('#e_src').value.trim(), note: $('#e_note').value.trim(), alreadyInStock: $('#e_old').checked, size: $('#e_size').value.trim()};
     if (newSerial) data.newSerial = newSerial;
     closeSheet();
     guard(async () => {
@@ -817,7 +823,6 @@ $('#k_start').addEventListener('click', () => guard(async () => {
 let printItems = [], printLoadedAt = 0;
 const selectedPrint = new Set();
 
-function parseDmy(s) { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(s || '')); return m ? new Date(+m[3], +m[2] - 1, +m[1]).getTime() : 0; }
 
 async function loadPrintData(force) {
   const list = $('#p_list');
@@ -834,7 +839,8 @@ async function loadPrintData(force) {
     if (cache && cache.items) { printItems = cache.items; toast('لا يوجد اتصال — عرض آخر بيانات محفوظة', 'bad'); }
     else { list.textContent = '❌ ' + friendly(e); return; }
   }
-  printItems.sort((a, b) => parseDmy(b.date) - parseDmy(a.date));
+  // آخر قطعة اتسجلت تظهر الأول (ترتيب صفوف تاب القطع معكوس)
+  printItems = printItems.slice().reverse();
   const names = Array.from(new Set(printItems.map(i => i.item).filter(Boolean)));
   const f = $('#p_filter'), keep = f.value;
   f.innerHTML = '<option value="">كل الأصناف</option>' + names.map(n => `<option>${esc(n)}</option>`).join('');
@@ -850,7 +856,7 @@ function renderPrintList() {
   updatePrintCount();
   if (!items.length) { list.innerHTML = '<div class="empty">لا توجد قطع مطابقة.</div>'; return; }
   list.innerHTML = items.map(i => `<div class="p-item-row"><label><input type="checkbox" data-id="${esc(i.serial)}" ${selectedPrint.has(String(i.serial)) ? 'checked' : ''}>
-    <div style="min-width:0"><strong style="word-break:break-all">${esc(i.serial)}</strong><br><span class="muted" style="font-size:12px">${esc(i.item)} · ${wstr(i.weight)}g · K${esc(i.karat)}${i.secretCode ? '' : ' · <span style="color:var(--warn)">بدون كود</span>'}</span></div></label>
+    <div style="min-width:0"><strong style="word-break:break-all">${esc(i.serial)}</strong><br><span class="muted" style="font-size:12px">${esc(i.item)} · ${wstr(i.weight)}g · K${esc(i.karat)}${i.size ? ' · مقاس ' + esc(i.size) : ''}${i.secretCode ? '' : ' · <span style="color:var(--warn)">بدون كود</span>'}</span></div></label>
     <span class="p-item-date">${esc(i.date || '')}</span></div>`).join('');
   $$('#p_list input[type="checkbox"]').forEach(cb => cb.addEventListener('change', () => {
     const id = cb.getAttribute('data-id'); if (cb.checked) selectedPrint.add(id); else selectedPrint.delete(id); updatePrintCount();
@@ -940,7 +946,8 @@ function generateLabelZPL(items, opts) {
     const lines = m ? [m[1], m[2]].concat(m[3].match(/.{1,6}/g) || []) : (serial.match(/.{1,6}/g) || []);
     // تحت السيريال: الوزن ثم العيار
     if (Number(p.weight) > 0) { const w = wstr(p.weight); lines.push(w.length > 5 ? w : w + 'g'); }
-    if (p.karat) lines.push('K' + p.karat);
+    // الدبل: المقاس مكان العيار
+    if (p.size) lines.push('SZ' + p.size); else if (p.karat) lines.push('K' + p.karat);
     const step = Math.min(17, Math.floor(90 / lines.length));
     const top = 250 - Math.floor(lines.length * step / 2);
     lines.forEach((t, n) => r.push(`^A0N,${Math.min(16, step)},14^FO${18+ox},${top+n*step+oy}^FB50,1,0,C^FD${esc(t)}^FS`));
